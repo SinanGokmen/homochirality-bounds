@@ -1,0 +1,58 @@
+A. Symbolic identities [CAS]
+  [OK] A1 slope of 2Phi(eps a/b)-1 at 0 = sqrt(2/pi) a/b   sqrt(2)*a/(sqrt(pi)*b)
+  [OK] A2 voter kernel w=1 gives sqrt(2N/pi)
+  [OK] A3a int_0^N w dn = 2 alpha ln(1 + N/(2 alpha))   -2*alpha*log(2*alpha) + 2*alpha*log(N + 2*alpha)
+  [OK] A3b int_0^N w^2 dn = 2 alpha N/(N + 2 alpha)   2*N*alpha/(N + 2*alpha)
+  [OK] A3c S_lin / [(2/sqrt(pi)) sqrt(alpha) ln(1+N/2alpha)] -> 1 as N -> oo
+  [OK] A3d Yule f_X(0) = Gamma(2a)/(Gamma(a)^2 4^a) ~ sqrt(a)/(2 sqrt(pi)) (kernel = Yule)
+  [OK] A4a h=2: int du/(1+u^h) = (pi/h)/sin(pi/h)
+  [OK] A4b h=2: int du/(1+u^h)^2 = ((h-1)/h) (pi/h)/sin(pi/h)
+  [OK] A4a h=3: int du/(1+u^h) = (pi/h)/sin(pi/h)
+  [OK] A4b h=3: int du/(1+u^h)^2 = ((h-1)/h) (pi/h)/sin(pi/h)
+  [OK] A4a h=4: int du/(1+u^h) = (pi/h)/sin(pi/h)
+  [OK] A4b h=4: int du/(1+u^h)^2 = ((h-1)/h) (pi/h)/sin(pi/h)
+  [OK] A4c h=2: S = 2 kappa^(1/4) sqrt(N)   C_2 = 2
+  [OK] A4d [DP] h=2, kappa=1e-06, N=20000 (window n_c=40): S vs C_h kappa^(1/2h) sqrt(N)   exact 8.961, formula 8.944, C_h=2.0000
+  [OK] A4d [DP] h=3, kappa=1e-09, N=20000 (window n_c=40): S vs C_h kappa^(1/2h) sqrt(N)   exact 6.902, formula 6.796, C_h=1.5197
+  [OK] A4d [DP] h=4, kappa=1e-12, N=20000 (window n_c=40): S vs C_h kappa^(1/2h) sqrt(N)   exact 6.316, formula 6.141, C_h=1.3732
+  [info] validity: h=3, kappa=1e-12, N=20000, window n_c = 4 events: exact/formula = 1.161 (Gaussian regime needs n_c >> 1)
+  [info] validity: h=3, kappa=1e-12, N=200000, window n_c = 40 events: exact/formula = 1.016 (Gaussian regime needs n_c >> 1)
+  [OK] A5 kappa ~ N^(-h/(2h-1)) and S ~ N^((h-1)/(2h-1))   kappa exponent -h/(2*h - 1), beta (h - 1)/(2*h - 1)
+  [OK] A6a P(+c) - P(-c) = tanh(c artanh eps)
+  [OK] A6b slope = c, E[tau] = c^2 (fair walk) -> S = sqrt(F) exactly
+  [OK] A7 voter E|2l-n| = n C(n-1,(n-1)/2)/2^(n-1) (n odd)   5.140198 vs sqrt(2n/pi)=5.108954
+  [OK] A8 effective window (int w)^2/int w^2 = 2 sqrt(pi/(B gamma))   2*sqrt(pi)/sqrt(A)
+  [OK] A9 KN eq.(7) N = Cg (eps/2)^-1/2 (B gamma/pi)^-1/4  ==  (g/2) sqrt(rho n_window)   with C = r_b/4, eps_1 = r_b/(4 V N_A), eps = eps_1/rho, n_window = r_b V N_A 2sqrt(pi/(B gamma))
+  [OK] A10 E|Z| = sqrt(2/pi) sqrt(F) for Gaussian Z (binary decision keeps 2/pi of F)
+
+B. Kondepudi & Nelson 1985 reanalysed as event counting
+  lambda_c = 1.0007e-05 M^2 (paper 1.0e-5), X_c = 7.074e-04 M, B = 2.50e-05, C = 2.503e-10 M/s (paper 2.5e-10)
+  eps_1 = 1.039e-43 M^2/s (paper ~1e-43), (C'eta)^2 = 9.0e-44, rho = 0.536
+  effective window 2 sqrt(pi/(B gamma)) = 1.253e+11 s = 3972 yr
+  biased events: 2.411e+24 /s; in the window n_window = 3.022e+35; whole sweep F = 7.645e+35
+  eq.(7) N = 2.012;  event counting (g/2) sqrt(rho n_window) = 2.012  -> P+ = 0.9779 (paper: N = 2.0, P+ = 0.98)
+  [OK] B1 KN eq.(7) reproduced by event counting
+  [OK] B2 KN Fig. 2 case (eps = 3.9e-43): N = sqrt(2), P+ = 0.921 (simulation 0.916)   N = 1.419, P+ = 0.922
+  theorem (Lean pv_slope_bound + SPRT optimum) with all F events: SNR <= 4.37 -> P+ <= 0.9998
+  information efficiency of slow passage (N/SNR_max)^2 = 0.212  (= rho * n_window / F = 0.212)
+  any mechanism (SPRT optimum) in the same chemistry and 10^4 yr reaches 98% with V >= 7.93e+08 L: slow passage is within a factor 5.0 of optimal in volume
+  coherent volume needed for P+ = 0.98 with this window: 4.17e+09 L (paper assumes 4e9 L: the claim saturates the requirement)
+
+C. Hawbaker & Blackmond 2019 (ChemRxiv 8141789) reanalysed
+  RT(-12 C) = 2171.3 J/mol
+  stated threshold ee [3.5e-08 3.5e-07] %  -> dG = RT ln((1+ee)/(1-ee)) = [1.51992546e-06 1.51992536e-05] J/mol
+  stated threshold energy [1.5e-05 1.5e-04] J/mol -> ee = [3.45411703e-09 3.45411703e-08]
+  -> the two stated ranges differ by a factor 10 under this conversion.
+  [from stated %ee] ee* = 3.50e-10..3.50e-09: [2a] at commitment = alpha_crit/ee* = 16.57..165.7 mM (substrate 110 mM); n_listen = 1/ee*^2 = 8.2e+16..8.2e+18; coherent volume 8.18..81.8 uL
+  [from stated energy] ee* = 3.45e-09..3.45e-08: [2a] at commitment = alpha_crit/ee* = 1.68..16.8 mM (substrate 110 mM); n_listen = 1/ee*^2 = 8.4e+14..8.4e+16; coherent volume 0.83..8.3 uL
+  [OK] C1 energy-based reading overlaps the Fig. 4 commitment window (< 5% conversion, [2a] < 5.5 mM)   [2a]* = 1.68..16.8 mM
+  [OK] C2 %ee-based reading needs [2a]* up to 166 mM > 110 mM substrate (inconsistent)
+  adopted: ee* = 3.5e-09..3.5e-08, n_listen = 8.4e+14..8.4e+16 molecules formed before commitment (a seeded voter phase)
+  parity violation in a Soai-like system (bias on each background molecule):
+    Lente 2006 (1e-13 J/mol)   eps = 2.30e-17: lab-scale P+ - 1/2 = 2.7e-09..2.7e-10; 98% needs n = 8.0e+33 -> coherent volume 7.9e+11..7.9e+12 L
+    Quack 2022 (1e-11)         eps = 2.30e-15: lab-scale P+ - 1/2 = 2.7e-07..2.7e-08; 98% needs n = 8.0e+29 -> coherent volume 7.9e+07..7.9e+08 L
+    Quack 2022 (1e-10)         eps = 2.30e-14: lab-scale P+ - 1/2 = 2.7e-06..2.7e-07; 98% needs n = 8.0e+27 -> coherent volume 7.9e+05..7.9e+06 L
+  (Olympic pool ~ 2.5e6 L; KN lake 4e9 L; 1 km^3 = 1e12 L)
+  energy threshold scales as E* = 2 RT z / sqrt(n_listen): it is a property of the listening count, not of the chemistry alone.
+
+ALL CHECKS PASSED

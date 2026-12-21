@@ -1,0 +1,10 @@
+Binarisation tax: S_hier / S_single  (prediction sqrt(2/pi) = 0.7979)
+     K      M     S_hier   S_single    ratio  (2/pi)sqrt(MK)
+     1    101     8.0385     8.0385   1.0000          6.3979
+    11     11     7.3280     8.7949   0.8332          7.0028
+   101    101    64.6177    80.5883   0.8018         64.2986
+  1001    101   202.9744   253.6991   0.8001        202.4221
+   101   1001   202.9744   253.6991   0.8001        202.4221
+  2001   2001  1274.1945  1596.5671   0.7981       1273.8762
+K = 1: a single event per compartment is already binary, so there is no tax (ratio 1).
+Each further binary stage multiplies the efficiency by <= sqrt(2/pi) (Gaussian regime).

@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or the Lean proofs, please cite them as below."
+title: "Can parity violation choose the hand of life? Machine-checked limits from listening, commitment and rival biases"
+authors:
+  - family-names: "Gökmen"
+    given-names: "Sinan"
+    affiliation: "Istanbul Technical University"
+    email: "gokmens23@itu.edu.tr"
+repository-code: "https://github.com/SinanGokmen/homochirality-bounds"
+license: MIT
+date-released: "2026-12-21"
+keywords:
+  - homochirality
+  - parity violation
+  - chiral symmetry breaking
+  - stochastic chemical kinetics
+  - formal verification
+  - Lean 4

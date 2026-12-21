@@ -1,0 +1,39 @@
+Model: k0=0.1 k1=1.0 kr=1.0 k2=3.0 phi=1.0; lambda swept 0.8 -> 2.5; lambda_c = 1.5583
+
+1. S/sqrt(V) at gamma = 0.1: exact master equation, Langevin, kernel
+   V=    10  ME   2.582   kernel 2.615   S/sqrt(F)=0.493  edge mass 2.0e-05
+   V=    20  ME   2.762   kernel 2.615   S/sqrt(F)=0.531  edge mass 2.8e-07
+   V=    40  ME   2.783   kernel 2.615   S/sqrt(F)=0.540  edge mass 6.8e-09
+   V=    40  CLE  2.809 +- 0.058   kernel 2.615
+   V=  1000  CLE  2.636 +- 0.056   kernel 2.615
+   V= 30000  CLE  2.649 +- 0.056   kernel 2.615
+   -> the kernel is exact for V -> infinity; small V gives a positive finite-size
+      correction that grows for slower sweeps (nonlinear regime, V*gamma not large).
+
+   slower sweep at V = 20 (exact) and V = 3000 (Langevin):
+   gamma=0.200 V=20   ME/kernel = 0.999
+   gamma=0.050 V=20   ME/kernel = 1.122
+   gamma=0.025 V=20   ME/kernel = 1.154
+   gamma=0.025 V=3000 CLE/kernel = 1.021 +- 0.025
+
+2. Kernel scan, V = 1 (everything scales with V): S^2, F, n_eff, rho, efficiency
+    gamma         T     S^2/V       F/V   n_eff/V    rho  S/sqrtF  window/T
+    1e+00       1.7     0.651      1.43     1.370  0.747   0.6736    3.1527
+    3e-01       5.7     2.718      7.13     6.435  0.663   0.6176    1.8660
+    1e-01      17.0     6.838     23.50    16.970  0.633   0.5394    0.9416
+    3e-02      56.7    13.153     80.59    33.024  0.626   0.4040    0.5082
+    1e-02     170.0    22.575    243.64    56.824  0.624   0.3044    0.2857
+    3e-03     566.7    41.078    814.29   103.485  0.624   0.2246    0.1550
+    1e-03    1700.0    71.082   2444.70   179.112  0.623   0.1705    0.0893
+    3e-04    5666.7   129.733   8151.14   326.930  0.623   0.1262    0.0488
+    1e-04   17000.0   224.683  24455.25   566.219  0.623   0.0959    0.0282
+   slow-sweep exponents (last 5): S2 ~ gamma^-0.499, F ~ gamma^-1.001, n_eff ~ gamma^-0.499, eff ~ gamma^0.251
+   prediction: S^2 ~ n_eff ~ gamma^-1/2, F ~ gamma^-1, S/sqrt(F) ~ gamma^+1/4
+
+3. Listening profile in time, V = 20, gamma = 0.05 (exact adjoint vs kernel)
+   sum(profile) dt = 16.023 (tangent S = 16.022)
+   critical time t_c = 15.17; profile peak: exact 29.50, kernel 16.87
+   half-maximum window: exact [19.7 33.9], kernel [ 9.96449112 23.88247062]
+
+
+wall time 132.2 s

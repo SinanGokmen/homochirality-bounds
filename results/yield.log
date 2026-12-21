@@ -1,0 +1,34 @@
+Fixed homochiral yield Y = 0.5: S vs N
+mechanism         N   kappa or c       Y         S  S/sqrtN
+linear h=1     1000   1.0026e-03  0.5000    6.4999   0.2055
+linear h=1     2000   5.0065e-04  0.5000    7.1865   0.1607
+linear h=1     4000   2.5016e-04  0.5000    7.8759   0.1245
+linear h=1     8000   1.2504e-04  0.5000    8.5670   0.0958
+linear h=1    16000   6.2510e-05  0.5000    9.2589   0.0732
+
+coop h=2       1000   1.8300e-03  0.5000   12.3952   0.3920
+coop h=2       2000   1.1377e-03  0.5000   15.7410   0.3520
+coop h=2       4000   7.1049e-04  0.5000   19.9655   0.3157
+coop h=2       8000   4.4506e-04  0.5000   25.2958   0.2828
+coop h=2      16000   2.7935e-04  0.5000   32.0185   0.2531
+
+coop h=3       1000   9.8292e-04  0.5000   14.9545   0.4729
+coop h=3       2000   6.3778e-04  0.5000   19.7321   0.4412
+coop h=3       4000   4.1592e-04  0.5000   26.0452   0.4118
+coop h=3       8000   2.7222e-04  0.5000   34.3840   0.3844
+coop h=3      16000   1.7863e-04  0.5000   45.3948   0.3589
+
+threshold      1000           25  0.4867   22.1850   0.7016
+threshold      2000           34  0.5079   30.7396   0.6874
+threshold      4000           48  0.5046   43.4309   0.6867
+threshold      8000           68  0.5002   61.4789   0.6874
+threshold     16000           96  0.4992   86.8616   0.6867
+
+Local exponents d ln S / d ln N (last 3 points) vs prediction (h-1)/(2h-1):
+  linear h=1   beta(all)=0.127  beta(last3)=0.117  predicted=0.000
+  coop h=2     beta(all)=0.342  beta(last3)=0.341  predicted=0.333
+  coop h=3     beta(all)=0.401  beta(last3)=0.401  predicted=0.400
+  threshold    beta(all)=0.494  beta(last3)=0.500  predicted=0.500
+  linear: kappa*N = 1.003, 1.001, 1.001, 1.000, 1.000  (constant seeds alpha -> S grows like ln N)
+
+wall time 356.0 s

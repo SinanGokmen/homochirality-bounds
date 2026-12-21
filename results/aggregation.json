@@ -1,0 +1,235 @@
+{
+ "combination": [
+  {
+   "K": 1,
+   "vote": 0.050000000000000044,
+   "race": 0.05
+  },
+  {
+   "K": 11,
+   "vote": 0.13478928653247713,
+   "race": 0.05
+  },
+  {
+   "K": 101,
+   "vote": 0.3857770054836047,
+   "race": 0.05
+  },
+  {
+   "K": 1001,
+   "vote": 0.8866502493758182,
+   "race": 0.05
+  },
+  {
+   "K": 10001,
+   "vote": 0.9999994370264544,
+   "race": 0.05
+  },
+  {
+   "K": 100001,
+   "vote": 1.0,
+   "race": 0.05
+  }
+ ],
+ "nucleation": [
+  {
+   "dE": 1e-13,
+   "m": 100.0,
+   "sel": 2.0169772772923485e-15
+  },
+  {
+   "dE": 1e-13,
+   "m": 10000.0,
+   "sel": 2.0169772772923484e-13
+  },
+  {
+   "dE": 1e-13,
+   "m": 1000000.0,
+   "sel": 2.0169772772923485e-11
+  },
+  {
+   "dE": 1e-10,
+   "m": 100.0,
+   "sel": 2.0169772772923483e-12
+  },
+  {
+   "dE": 1e-10,
+   "m": 10000.0,
+   "sel": 2.0169772772923483e-10
+  },
+  {
+   "dE": 1e-10,
+   "m": 1000000.0,
+   "sel": 2.016977277292348e-08
+  }
+ ],
+ "cone": [
+  {
+   "dE": 1e-13,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 2462.608870796951,
+   "xi_m": 44.19464331552812
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 9.803822497329168,
+   "xi_m": 278.84934786614946
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 0.1553801153611411,
+   "xi_m": 1110.1192488968063
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 28417.489199539996,
+   "xi_m": 150.12905993800973
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 113.1320621946343,
+   "xi_m": 947.2503298779438
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 1.7930223522136315,
+   "xi_m": 3771.0714863357507
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 1131320.6219463437,
+   "xi_m": 947.2503298779441
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 4503.868517918814,
+   "xi_m": 5976.745526977745
+  },
+  {
+   "dE": 1e-13,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 71.38150553789453,
+   "xi_m": 23793.85250863381
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 9.80382249732901,
+   "xi_m": 2.7884934786614717
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 0.039029720350203724,
+   "xi_m": 17.594204403965787
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "KN 1985 kimyası (sürekli üretim)",
+   "q": 5.983400266999424e+17,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 0.0006185793808669885,
+   "xi_m": 70.04378933402698
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 113.13206219463248,
+   "xi_m": 9.472503298779362
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 0.45038685179187393,
+   "xi_m": 59.76745526977695
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 0.1 M, t½ = 10³ yıl",
+   "q": 1322733632699928.2,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 0.007138150553789333,
+   "xi_m": 237.93852508633609
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "moleküler difüzyon",
+   "D": 1e-09,
+   "tau_yr": 4503.868517918741,
+   "xi_m": 59.76745526977697
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "zayıf konveksiyon",
+   "D": 1e-05,
+   "tau_yr": 17.93022352213603,
+   "xi_m": 377.107148633572
+  },
+  {
+   "dE": 1e-10,
+   "scenario": "rasemleşme, 1 mM, t½ = 10⁵ yıl",
+   "q": 132273363269.99283,
+   "transport": "türbülanslı göl",
+   "D": 0.01,
+   "tau_yr": 0.28417489199539514,
+   "xi_m": 1501.2905993800848
+  }
+ ],
+ "kn": {
+  "cone_volume_m3": 176819.27270484768,
+  "D_needed": 7.998715702076625e-09,
+  "n_cone_molecular": 5.304578181145431e+33
+ }
+}

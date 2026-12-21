@@ -1,0 +1,943 @@
+\documentclass[pre,twocolumn,superscriptaddress,amsmath,amssymb,floatfix]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\nl}{n_{\mathrm{listen}}}
+\newcommand{\PL}{P_{\mathrm L}}
+\newcommand{\PD}{P_{\mathrm D}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+
+\begin{document}
+\raggedbottom
+
+\title{Can parity violation choose the hand of life?\\
+Machine-checked limits from listening, commitment and rival biases}
+
+\author{Sinan G\"okmen}
+\email{gokmens23@itu.edu.tr}
+\affiliation{Istanbul Technical University, Istanbul, T\"urkiye}
+
+\date{\today}
+
+\begin{abstract}
+Can the parity-violating energy difference (PVED) between enantiomers choose the hand of biological
+homochirality? We answer with bounds that hold for every mirror-symmetric stochastic chemistry,
+machine-checked in Lean~4 (96 theorems), and with the conditions they impose. (i)~\emph{Listening.}
+For every stochastic reaction network and its chemical master equation,
+$(\PL-\PD)^2\le e^{\varepsilon^2ct}-1$, and the sensitivity $\partial_\varepsilon(\PL-\PD)$ is at
+most the square root of the expected number of chiral events; a threshold mechanism attains the bound.
+With $\varepsilon\approx2\times10^{-17}$ (PVED $10^{-13}$\,J\,mol$^{-1}$), a 98\% selection needs at
+least $1.6\times10^{33}$ chiral events heard by one decision. Every mechanism selects with
+$\Phi(\varepsilon\sqrt{\rho\,\nl})$, where the listening count $\nl$ follows from the propagator of
+the antisymmetric mode. Equation~(7) of Kondepudi and Nelson (1985) is this formula with
+$\nl=3\times10^{35}$; the Hawbaker--Blackmond (2019) Soai threshold measures $\nl\approx10^{15}$--$10^{17}$;
+a recent ultracold amplifier loses its size independence once counting noise is included.
+(ii)~\emph{Thermodynamics.} At equilibrium the listening count is $\Var_0(\#\mathrm L-\#\mathrm D)$ and
+the whole decision costs about $1\,k_B$; accumulating evidence in time is impossible without
+probability currents and costs at least $2kT$ per effective event near equilibrium.
+(iii)~\emph{Commitment.} When independent domains race (the first nucleus or replicator takes over),
+the global selection never exceeds that of one domain, and a nucleation race caps it at
+$\tanh(m\varepsilon)\approx10^{-13}$ for any planet; voting domains add up. (iv)~\emph{Rivals.} A
+persistent chiral bias with density $\le M$ caps the selection at $2\varepsilon M$ for every monotone
+decision rule and every listening count; a rival shared by all domains caps the global outcome
+whatever their number. Known chiral influences exceed PV by $10^{12}$--$10^{17}$ per affected event.
+Parity violation can therefore choose the hand only if one decision hears $\gtrsim10^{33}$ events,
+commits through a slow critical passage rather than a nucleation race, and is shielded from
+persistent chiral rivals to about one part in $10^{15}$--$10^{17}$.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================================================
+\section{Introduction}
+
+Parity violation in the weak interaction makes enantiomers differ in energy by a tiny amount, the
+PVED, estimated at $10^{-13}$\,J\,mol$^{-1}$ in early work~\cite{MasonTranter1984,Lente2006} and at
+$10^{-11}$--$10^{-10}$\,J\,mol$^{-1}$ in more recent calculations~\cite{Quack2022}. Whether such a
+bias, of relative size $\sim10^{-17}$--$10^{-14}$ of $RT$, could have decided which hand life uses
+(the \emph{de lege} hypothesis) or whether the choice was made by chance (\emph{de facto}) is a long-standing
+question~\cite{Quack2022,Blackmond2004}. Autocatalysis with mutual inhibition~\cite{Frank1953},
+realised experimentally in the Soai reaction~\cite{Soai1995}, can amplify a small enantiomeric
+excess to homochirality. The question is whether the PVED can steer the amplification.
+
+Two quantitative answers frame the debate. Kondepudi and Nelson (KN)~\cite{KN1983,KN1984,KN1985}
+showed that a system passing slowly through a chiral bifurcation integrates a weak systematic bias
+against noise. For a reactor of $4\times10^9$\,L swept over $10^4$ years they obtained a 98\% chance
+that the hand favoured by weak neutral currents wins. Hawbaker and Blackmond
+(HB)~\cite{HB2019,HB2019pre} used isotopically chiral initiators of the Soai reaction to locate the
+bias at which symmetry breaking loses its direction, about
+$1.5\times10^{-8}$--$1.5\times10^{-7}$\,kJ\,mol$^{-1}$. That is five to seven orders of magnitude above
+the PVED, although, as they note, it neither rules out nor contradicts KN. Stochastic analyses by
+Lente~\cite{Lente2004,Lente2006,Lente2007,Lente2010}, Hochberg and
+co-workers~\cite{Hochberg2009noise,Hochberg2022PRR,Hochberg2023PCCP} and
+others~\cite{Jafarpour2015,SilvaDiasWeber2026} reach conclusions for specific models and noise sources.
+
+What has been missing is a statement that does not depend on the mechanism, and a common currency in
+which these results can be compared. We supply both, and then follow the question through four layers.
+\begin{enumerate}
+\item \emph{Listening} (Secs.~\ref{sec:bounds}--\ref{sec:cases}). How much of the bias can reach one
+decision? We prove that no chemistry can extract more than its chiral events carry, show which
+mechanism attains the limit, and introduce the \emph{listening count}: the number of chiral events
+whose bias actually reaches the decision. It turns KN, HB and a recent ultracold proposal into points
+on one line.
+\item \emph{Thermodynamics} (Sec.~\ref{sec:thermo}). What does listening cost? At equilibrium almost
+nothing; accumulating evidence in time requires dissipation.
+\item \emph{Commitment} (Sec.~\ref{sec:domains}). Real decisions are taken by spatial domains that
+commit and combine. Racing domains do not add up; voting domains do.
+\item \emph{Rivals} (Sec.~\ref{sec:rivals}). Light, minerals, magnetized surfaces and meteorites bias
+chiral events too. A persistent rival caps PV whatever the listening count.
+\end{enumerate}
+Figure~\ref{fig:overview} summarises the answer. Section~\ref{sec:synth} combines the layers into a
+list of requirements.
+
+Interactive theorem provers such as Lean~\cite{Lean4,Mathlib} check every step of a proof by computer.
+In chemistry they have recently been used to formalize adsorption isotherms and gas
+laws~\cite{Bobbin2024} and to verify the computation of molecular interaction
+energies~\cite{Ugwuanyi2025}. Statements about chiral selection suit this approach: they are exact
+inequalities about stochastic chemistry, valid for every mechanism, and an error in them would propagate to
+every model that relies on them. To our knowledge, bounds on chiral selection have not previously been
+machine-checked.
+
+Throughout we label results as machine-checked [Lean], checked symbolically by computer algebra
+[CAS], checked by exact dynamic programming or master-equation solutions [exact numerics], or
+supported numerically [numerics]. The Lean development~\cite{Lean4,Mathlib} contains 96 theorems in
+16 files (Appendix~\ref{app:lean}). All of them depend only on the axioms \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}, and none contains \texttt{sorry}.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_overview.pdf}
+\caption{The question and the three conditions. Top: many molecules of life are chiral
+(L- and D-alanine, mirror images); life uses one hand; parity violation tilts every chiral
+reaction by about 2 parts in $10^{17}$ (PVED $10^{-13}$\,J\,mol$^{-1}$; the figure implies no sign).
+(1)~Largest selection $\PL-\PD$ any mechanism can reach, as a
+function of the number of chiral events heard by one decision, for PVED $10^{-13}$\,J\,mol$^{-1}$
+(Theorem~\ref{thm:finite}); the shaded region is forbidden for every mirror-symmetric chemistry. A
+laboratory Soai flask ($\sim10^{16}$ events) can reach at most $\sim10^{-9}$; the
+Kondepudi--Nelson lake lies in the allowed region. (2)~Independent decision domains that vote
+(majority, mixing) add up their information; domains that race (a sign-blind winner, e.g.\ the first
+nucleus) never beat a single domain (Theorem~\ref{thm:blind}); example with selection 0.05 per domain.
+(3)~Bias per affected event of known chiral influences, relative to PV
+(Table~\ref{tab:rivals}); a persistent rival caps PV's selection (Theorem~\ref{thm:mask}). Bottom:
+near equilibrium, storing evidence costs at least $2kT$ per effective event (Theorem~\ref{thm:mem}).}
+\label{fig:overview}
+\end{figure*}
+
+%=====================================================================================================
+\section{Setting}
+\label{sec:setting}
+
+A stochastic chemistry is described by its embedded jump chain on a finite set $S$ of molecule-count
+states, with reference (unbiased) kernel $P(x,y)\ge0$, $\sum_yP(x,y)=1$~\cite{Gillespie1977}. A
+mirror map $\sigma:S\to S$ (swap L and D counts) satisfies $P(\sigma x,\sigma y)=P(x,y)$, and the
+initial state is racemic, $\sigma x_0=x_0$. The outcome is an odd observable $w$, with
+$w\circ\sigma=-w$ and $|w|\le1$; for $w=+1$ (L wins), $-1$ (D wins), $0$ (tie) its expectation is
+$\PL-\PD$.
+
+Parity violation multiplies the rate of every reaction by $1+s\varepsilon$, where $s=+1$ for a reaction
+that makes L (or destroys D), $s=-1$ for its mirror image, and $s=0$ for an achiral reaction. A rate
+ratio $k_{\mathrm L}/k_{\mathrm D}=e^{\Delta E/RT}$ corresponds to $\varepsilon=\tanh(\Delta E/2RT)$.
+After renormalisation the biased jump chain is $P_\varepsilon(x,y)=P(x,y)\,r_\varepsilon(x,y)$ with
+\begin{equation}
+  r_\varepsilon(x,y)=\frac{1+s(x,y)\varepsilon}{1+m(x)\varepsilon},\qquad m(x)=\sum_yP(x,y)s(x,y).
+\end{equation}
+Let $\Lambda_n=\prod_{k<n}r_\varepsilon(X_k,X_{k+1})$ be the likelihood ratio of a path,
+$\xi=s-m$ the score increment, $Z_n=\sum_{k<n}\xi(X_k,X_{k+1})$ the score, and
+$F_n=\E_0\sum_{k<n}\xi^2$ the path Fisher information. When $s\in\{-1,0,1\}$, $s^2$ indicates a chiral
+event and $\E_0\sum_{k<n}s^2$ is the expected number of chiral events. We write $\delta=\PL-\PD$ for the
+selection; $\delta=0.96$ means that the favoured hand wins with probability 0.98.
+
+%=====================================================================================================
+\section{Mechanism-independent bounds [Lean]}
+\label{sec:bounds}
+
+\begin{theorem}[finite bias]\label{thm:finite}
+If $\sum_yP(x,y)(r_\varepsilon(x,y)-1)^2\le\eta$ for every $x$, then after $n$ steps
+\begin{equation}
+  |\PL-\PD|\le\E_0|\Lambda_n-1|\le\sqrt{\E_0\Lambda_n^2-1}\le\sqrt{(1+\eta)^n-1},
+\end{equation}
+and for the parity-violating bias $\eta=\varepsilon^2/(1-|\varepsilon|)^2$, so that
+$|\PL-\PD|\lesssim\varepsilon\sqrt n$. Without bias $\PL=\PD$ exactly (Curie).
+\end{theorem}
+
+\begin{theorem}[slope]\label{thm:slope}
+$G_n(\varepsilon)=\PL-\PD$ is differentiable at $\varepsilon=0$, with $G_n(0)=0$ and
+$G_n'(0)=\E_0[w(X_n)Z_n]\equiv S$. Moreover
+\begin{equation}
+  S^2\le\E_0[w^2]\,F_n\le\E_0\Big[\sum_{k<n}s^2\Big]=\E_0[\#\text{chiral events}].
+\end{equation}
+\end{theorem}
+
+The proofs avoid path spaces. Path functionals are encoded as recursions over the step count, for
+example $\E_0[f(\lambda\Lambda_n,X_n)]$ or $\E_0[f(z+Z_n,X_n)]$. Each Cauchy--Schwarz inequality is
+obtained from the non-negativity of a recursively defined quadratic form through its discriminant.
+Theorem~\ref{thm:slope} involves only the \emph{expected} number of chiral events. It therefore
+applies when that number is random, for example to chains with absorbing states that stop at
+commitment. The same bound holds for information: the mutual information between the hand favoured
+by PV and the outcome is at most $\delta^2\le(1+\eta)^n-1$ nats (\lean{pv\_info\_bound}).
+
+\emph{From reaction networks to the master equation.} The theorems above are stated for a Markov
+chain. The bridge to chemistry is also machine-checked.
+
+\begin{theorem}[reaction networks]\label{thm:cme}
+Let a finite stochastic reaction network have mirror-symmetric propensities $a_r(x)\ge0$, and let PV
+multiply the propensity of every chiral reaction by $1+\chi_r\varepsilon$, $\chi_r\in\{-1,0,1\}$.
+(a)~Its jump chain is a mirror-symmetric kernel of the form of Sec.~\ref{sec:setting}, exactly and
+for every $\varepsilon$; merging reactions that lead to the same state never increases the Fisher
+information. Hence after $n$ firings Theorems~\ref{thm:finite} and~\ref{thm:slope} hold with $n$ and
+the expected number of chiral firings (\lean{crn\_selection\_bound}, \lean{crn\_slope\_bound}).
+(b)~For the chemical master equation, at every time $t\ge0$,
+\begin{equation}
+  \big(P_t(\mathrm L)-P_t(\mathrm D)\big)^2\le e^{\varepsilon^2ct}-1,\qquad
+  c=\max_x\sum_ra_r(x)\chi_r(x)^2,
+\end{equation}
+and, if the slope exists, $\big(\partial_\varepsilon(P_t(\mathrm L)-P_t(\mathrm D))\big)^2\le ct$
+(\lean{cme\_selection\_bound}, \lean{cme\_slope\_bound}).
+\end{theorem}
+
+Part~(b) is proven by uniformization: $e^{tQ}$ is a Poisson mixture of the uniformized chain, the
+biased generator is the jump chain of a network with an added ``null event'' whose chirality cancels
+the mean chirality exactly, and the limit of a large uniformization rate is taken inside Lean.
+$e^{\varepsilon^2ct}-1$ is the $\chi^2$ distance between Poisson processes of intensity $c$: no
+reaction network hears more than the count of its chiral firings. Mass-action kinetics,
+$a_r=k_r\prod_iC(x_i,\nu_{ir})$, is covered by every mirror-closed reaction list, and the hypotheses
+for the Frank model are checked by \lean{decide}. The physical step from molecular dynamics to the
+master equation (well mixed, dilute) is not part of the formalization~\cite{Gillespie1992}.
+
+\emph{How many events?} For $\delta=0.96$, Theorem~\ref{thm:finite} requires
+$n\ge\ln(1+\delta^2)/\eta$: at least $1.6\times10^{33}$ chiral events for PVED $10^{-13}$\,J\,mol$^{-1}$
+and $1.6\times10^{27}$ for $10^{-10}$\,J\,mol$^{-1}$. This is necessary for every mechanism. What the
+best mechanism needs is the subject of the next section.
+
+\begin{table}[t]
+\caption{Main Lean~4 theorems by layer (Mathlib). The complete list of 96 theorems is in
+Appendix~\ref{app:lean}.}
+\label{tab:lean}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+\lean{curie} & $\PL=\PD$ without bias\\
+\lean{pv\_selection\_bound} & $(\PL-\PD)^2\le(1+\eta)^n-1$\\
+\lean{tv\_le\_chi2} & $(\E_0|\Lambda_n-1|)^2\le\E_0\Lambda_n^2-1$\\
+\lean{pv\_slope\_bound} & Theorem~\ref{thm:slope}\\
+\lean{pv\_info\_bound} & mutual information $\le\delta^2$\\
+\lean{cme\_selection\_bound} & Theorem~\ref{thm:cme}(b)\\
+\lean{threshold\_attains\_bound} & the bound is sharp\\
+\lean{sprt\_tanh} & threshold switch: $\tanh(c\,\mathrm{artanh}\,\varepsilon)$\\
+\lean{gaussian\_linear\_selection} & $P=\Phi(\varepsilon\sqrt{\rho\,\nl})$\\
+\lean{kn\_eq7\_is\_event\_counting} & KN Eq.~(7) is event counting\\
+\lean{eq\_slope\_bound} & equilibrium: $S^2\le\Var_0(c)$\\
+\lean{memory\_cost\_bound} & memory needs currents\\
+\lean{blind\_winner\_le} & racing domains do not add up\\
+\lean{nucleation\_race\_bound} & nucleation race $\le\tanh(m\varepsilon)$\\
+\lean{masking\_bound} & persistent rival: $\le2\varepsilon M$\\
+\lean{common\_rival\_bound} & shared rival caps all domains\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+%=====================================================================================================
+\section{When is the bound attained?}
+\label{sec:opt}
+
+\begin{proposition}[Neyman--Pearson]
+Equality in $|\PL-\PD|\le\E_0|\Lambda_n-1|$ holds for $w=\mathrm{sign}(\Lambda_n-1)$, and the slope
+bound $|S|\le\E_0|Z_n|$ is attained by $w=\mathrm{sign}(Z_n)$.
+\end{proposition}
+\noindent\emph{Proof.} By Curie, $\PL-\PD=\E_0[(\Lambda_n-1)w]$ and $S=\E_0[Z_nw]$; use $|w|\le1$. $\square$
+
+\begin{proposition}[optimal commitment, Lean]\label{prop:kw}
+Let $M_k=\E_0[w\,|\,X_k]$ be the commitment martingale. Then
+\begin{equation}
+  S=\sum_k\E_0[\xi_k\,\Delta M_k]\le\sqrt{F\,\Var_0w},
+\end{equation}
+with equality iff $\Delta M_k=\xi_k/c$ for all $k$ (\lean{kw\_equality}).
+\end{proposition}
+\noindent\emph{Proof.} $Z$ and $M$ are $P_0$-martingales; orthogonality of increments gives the sum,
+and Cauchy--Schwarz (Kunita--Watanabe~\cite{KunitaWatanabe1967}) gives the bound and the equality
+case. $\square$
+
+\begin{proposition}[threshold switch, Lean]\label{prop:sprt}
+Let the chain make fair chiral coin flips until $|l-d|=c$ and copy the leader afterwards. Then
+$\PL-\PD=\tanh(c\,\mathrm{artanh}\,\varepsilon)$ for every $\varepsilon$, the expected number of chiral
+events is at most $c/|\varepsilon|$ (Wald), and $S^2/\E_0[\#\text{chiral}]\to1$, so the slope bound
+cannot be improved (\lean{sprt\_tanh}, \lean{wald}, \lean{threshold\_efficiency}).
+\end{proposition}
+\noindent\emph{Proof.} Gambler's ruin with $p=(1+\varepsilon)/2$ gives $P(+c)=1/(1+r^c)$ with
+$r=(1-\varepsilon)/(1+\varepsilon)$. The fair walk has $\E\tau=c^2$, and the copies are deterministic
+($\xi=0$). Here $M=Z/c$, the equality case of Proposition~\ref{prop:kw}. By Wald and
+Wolfowitz~\cite{WaldWolfowitz1948} this sequential test minimises the expected number of events at
+given error. $\square$
+
+For a fixed number $n$ of fair chiral coins, $w=\mathrm{sign}(Z)$ is majority voting and
+$S=\E|2l-n|\to\sqrt{2n/\pi}$. The factor $\sqrt{2/\pi}$ is the price of a fixed horizon, and of any
+intermediate binary decision (\lean{binary\_slope\_sq\_le}: a sign keeps a fraction $2/\pi$ of the
+Fisher information). Lente's binomial estimate~\cite{Lente2006} is exactly this voter. By
+Theorem~\ref{thm:slope} it is within a factor $\sqrt{\pi/2}\approx1.25$ of the best any mechanism can do
+with the same expected number of events. At $\delta=0.96$ and PVED $10^{-13}$\,J\,mol$^{-1}$, the
+threshold switch needs $9.3\times10^{33}$ events ($1.6\times10^{10}$\,mol), against the necessary
+$1.6\times10^{33}$ of Theorem~\ref{thm:finite}.
+
+%=====================================================================================================
+\section{The listening count}
+\label{sec:listen}
+
+Near the racemic state the antisymmetric mode $D=l-d$ evolves as $dD=g\,D\,dn+dW+\varepsilon\,b\,dn$
+(per event $n$, or per unit time). The deterministic propagator from event $n$ to the end defines a
+kernel $w(n)=\exp(-\int_0^ng)$, up to normalisation.
+
+\begin{proposition}[Gaussian-linear selection]\label{prop:gauss}
+[Lean, under the Gaussian assumption.] If $D_N\propto\sum_kw_k(\xi_k+\varepsilon b_k)$ with
+independent Gaussian $\xi_k$ of variance $v_k$, then $\PL-\PD=2\Phi(\varepsilon\sqrt{\rho\,\nl})-1$, and
+\begin{gather}
+  S=\sqrt{2/\pi}\,\sqrt{\rho\,\nl},\\
+  \nl=\frac{(\sum_kw_kb_k)^2}{\sum_kw_k^2b_k},\qquad
+  \rho=\frac{\sum_kw_k^2b_k}{\sum_kw_k^2v_k}.
+\end{gather}
+\end{proposition}
+\noindent\emph{Proof.} $D_N$ is Gaussian with mean $\varepsilon\sum w b$ and variance $\sum w^2v$
+(\lean{gaussian\_linear\_selection}). $\square$
+
+The listening count $\nl\le\sum b=F$ (\lean{nListen\_le}) is the number of biased events heard at full
+weight. $\rho\le1$ is the share of antisymmetric noise that carries the bias: events that change
+$l-d$ without being biased (outflow, unbiased destruction, fluctuating external chiral fields) lower it.
+The listening profile $p_n=\E_0[\xi_n\Delta M_n]$ equals $\sqrt{2/\pi}\,w(n)/\sqrt{\sum w^2}$ in this
+regime, so the kernel can be measured directly. For the mechanisms below the exact profiles agree
+with the kernel to $0.3\%$ [exact numerics, $N=4000$; Fig.~\ref{fig:mech}(a)].
+
+\begin{corollary}[closed vessels with $N$ chiral events]\label{cor:laws}
+With spontaneous rate $k_0$, autocatalytic rate $k_1$, and $\kappa=k_0/k_1$:
+\begin{enumerate}
+\item Voter ($w=1$): $\nl=N$, $S=\sqrt{2N/\pi}$.
+\item Linear autocatalysis (A+L$\to$2L), a P\'olya urn with $\alpha=\kappa N$ seeds per hand:
+$w=1/(1+n/2\alpha)$ and $S\to(2/\sqrt\pi)\sqrt\alpha\,\ln(1+N/2\alpha)$. This agrees with the Yule
+embedding $S=4f_X(0)\ln(1+N/2\alpha)$, $f_X(0)=\Gamma(2\alpha)/(\Gamma(\alpha)^24^\alpha)$.
+\item Order-$h$ cooperative autocatalysis (A$+h$L$\to(h+1)$L): $w=1/(1+(n/2N)^h/\kappa)$ and
+\begin{equation}
+  S=C_h\,\kappa^{1/2h}\sqrt N,\quad C_h=\frac{2}{\sqrt\pi}\Big[\frac{h}{h-1}\,\frac{\pi/h}{\sin(\pi/h)}\Big]^{1/2},
+\end{equation}
+so $C_2=2$, $C_3=1.520$ and $C_4=1.373$, valid when the window $2N\kappa^{1/h}\gg1$.
+\item Slow passage through a pitchfork, $r(t)=B\gamma t$: $w=e^{-B\gamma t^2/2}$, and
+$\nl=R_b\cdot2\sqrt{\pi/B\gamma}$ ($R_b$ = rate of biased events).
+\end{enumerate}
+\end{corollary}
+\noindent\emph{Checks.} All integrals and limits [CAS]. Items 1--3 against exact dynamic programming
+up to $N=3\times10^4$: Yule within $0.2\%$ (for $\kappa N\ge3$); $C_2,C_3,C_4$ within $1$--$3\%$ at a
+window of 40 events, and $16\%$ off at a window of 4 events. Item 4 against the master equation of an
+open reactor and the chemical Langevin equation: exact for $V\to\infty$ ($1.021\pm0.025$ at $V=3000$),
+with a positive finite-size correction at small $V$ caused by L$\leftrightarrow$D switching after the
+critical point.
+
+\emph{Closed vessels at fixed homochiral yield.} In a closed vessel the deterministic amplification is
+finite: $\Phi(N)=1+2^{-h}/\kappa$. At fixed $\kappa$ the homochiral yield
+$Y=\E|l-d|/N\approx\sqrt{2/\pi}\,\Phi(N)\sqrt{\sum w^2}/N$ therefore vanishes as $N$ grows. Keeping $Y$
+fixed requires $\kappa\propto N^{-h/(2h-1)}$, which gives
+\begin{equation}
+  S\propto N^{(h-1)/(2h-1)}\qquad[\text{CAS}].
+\end{equation}
+Exact dynamic programming at $Y=0.5$ gives exponents $0.341$ ($h=2$) and $0.401$ ($h=3$), $0.500$
+for the threshold switch, and $S\simeq\ln(1+N/2)$ with $\kappa N=1.000$ for linear autocatalysis
+[Fig.~\ref{fig:mech}(b)]. A closed linear Frank system that reaches macroscopic homochirality is thus
+deaf to any bias, whatever its size. Amplification cannot add information. It can only stop the
+listening early (linear), let it run (cooperative, threshold), or, in fed systems such as the
+sequential Soai protocol, remove the yield constraint.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_mechanisms.pdf}
+\caption{What closed mechanisms hear. (a) Listening profiles $p_nN/S$ for four closed mechanisms
+($N=4000$): when in the reaction the bias of an event still matters for the outcome. Dashed: the kernel
+prediction $\sqrt{2/\pi}\,w(n)/\sqrt{\sum w^2}$. (b) Sensitivity at fixed homochiral yield $Y=0.5$;
+slopes $0.12$ (linear, $S\simeq\ln(1+N/2)$), $0.34$, $0.40$ and $0.50$ against the prediction
+$(h-1)/(2h-1)$. (c) Exact over asymptotic laws: cooperative $2\kappa^{1/4}\sqrt N$ (solid) and Yule
+(dotted, $\kappa N\ge3$). The $\kappa=10^{-2}$ curve stays below 1 because its window is not small
+compared with $N$.}
+\label{fig:mech}
+\end{figure*}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_open.pdf}
+\caption{Open reactor with slow passage (our Frank-type model). (a) Exact listening profiles for
+$V=10,20,40$ against the kernel ($V\to\infty$). Small systems keep listening after the critical time
+because they switch between hands. (b) Kernel scan: $F\propto\gamma^{-1}$ while $\nl$ and
+$S^2\propto\gamma^{-1/2}$. (c) Efficiency $S/\sqrt F\propto\gamma^{1/4}$; diamonds: exact master
+equation, $V=20$.}
+\label{fig:open}
+\end{figure*}
+
+%=====================================================================================================
+\section{Three proposals as event counting}
+\label{sec:cases}
+
+\subsection{Kondepudi--Nelson 1985}
+\label{sec:KN}
+
+KN's reaction scheme is S+T$\rightleftharpoons$X, S+T+X$\rightleftharpoons$2X and
+X$_{\mathrm L}$+X$_{\mathrm D}\to$P, with control parameter $\lambda=[\mathrm S][\mathrm T]$. It leads to
+$\dot\alpha=-A\alpha^3+B(\lambda-\lambda_c)\alpha+Cg+(\text{noise})$, where
+$\alpha=([\mathrm X_{\mathrm L}]-[\mathrm X_{\mathrm D}])/2$ and $g=\Delta E/kT$, and to their Eq.~(7),
+$N=Cg(\epsilon/2)^{-1/2}(B\gamma/\pi)^{-1/4}$, with $P_+=\Phi(N)$~\cite{KN1985}. Let $r_b$ be the
+biased production rate (M\,s$^{-1}$, both hands). Then $C=r_b/4$, the thermal noise is
+$\epsilon_1=r_b/4VN_A$ (reverse steps are negligible), and $\epsilon=\epsilon_1+(C'\eta)^2$ includes
+the random circularly polarised light. With $\rho=\epsilon_1/\epsilon$ and per-event bias $g/2$,
+\begin{equation}
+  N_{\mathrm{KN}}=\frac g2\sqrt{\rho\,\nl},\qquad\nl=r_bVN_A\cdot2\sqrt{\pi/B\gamma}
+\end{equation}
+is an exact identity [Lean: \lean{kn\_eq7\_is\_event\_counting}]. KN's mechanism is a perfect voter over
+the biased events of an effective window $2\sqrt{\pi/B\gamma}$.
+
+From KN's rate constants we obtain $\lambda_c=1.0007\times10^{-5}$\,M$^2$,
+$C=2.503\times10^{-10}$\,M\,s$^{-1}$ and $\epsilon_1=1.04\times10^{-43}$\,M$^2$\,s$^{-1}$, which
+reproduce their values. Further, $\rho=0.536$, the window is 3972 years, $R_b=2.41\times10^{24}$
+biased events per second, and $\nl=3.02\times10^{35}$. This yields $N=2.012$ and $P_+=0.978$ (KN: 2.0,
+0.98). Their Fig.~2 parameters give $N=1.419$ (KN: $\sqrt2$, 0.921).
+
+The whole $10^4$-year sweep contains $F=7.6\times10^{35}$ biased events. Theorem~\ref{thm:slope}
+together with the optimal threshold mechanism allows at most $P_+=0.9998$. KN's passage uses
+$\rho\nl/F=21\%$ of the information. An optimal listener would reach 98\% in the same chemistry and
+time with $7.9\times10^8$\,L instead of $4\times10^9$\,L. Nothing in KN conflicts with the bound. The
+claim rests on one physical assumption: that $4\times10^9$\,L stay a single decision volume for about
+4000 years, which HB also questioned~\cite{HB2019pre}. Section~\ref{sec:domains} shows that transport
+is not the obstacle: an effective diffusivity of $8\times10^{-9}$\,m$^2$\,s$^{-1}$ suffices.
+
+\subsection{Hawbaker--Blackmond 2019}
+\label{sec:HB}
+
+In HB's mechanism the isotopically chiral initiator binds the first product molecules of the
+uncatalysed background reaction. A small stability difference then leaves a slight excess of one
+free enantiomer, which seeds autocatalysis~\cite{HB2019pre}. The excess is an \emph{initial seed
+bias}, not a bias on every event. Chemical Langevin simulations give the critical imbalance
+$\alpha_{\mathrm{crit}}=5.8\times10^{-11}$\,M, and the experiments lose direction between 1\% and 0.1\%
+initiator ee.
+
+\emph{Consistency of the stated numbers.} The preprint gives the threshold product ee as
+$3.5\times10^{-8}$--$3.5\times10^{-7}$\,\%ee and the energy as
+$1.5\times10^{-8}$--$1.5\times10^{-7}$\,kJ\,mol$^{-1}$. With $\Delta\Delta G=RT\ln[(1+ee)/(1-ee)]$ at
+$-12\,^\circ$C, the \%ee range maps to $1.5\times10^{-9}$--$1.5\times10^{-8}$\,kJ\,mol$^{-1}$, ten times
+lower; the energy range maps to $ee^*=3.5\times10^{-9}$--$3.5\times10^{-8}$. Only the energy reading is
+consistent with $\alpha_{\mathrm{crit}}$: the product concentration at commitment,
+$\alpha_{\mathrm{crit}}/ee^*$, is 1.7--17\,mM for the energy reading but 17--166\,mM for the \%ee
+reading, which exceeds the 110\,mM substrate. The Fig.~4 commitment window ($<5\%$ conversion) also
+favours the energy reading. We adopt it; the supporting information, which we could not access, may
+resolve the discrepancy.
+
+\emph{Listening count.} A seed excess $ee^*\,n$ on top of the random walk of $n$ background molecules
+selects with $P=\Phi(ee^*\sqrt n)$. This is a voter with per-event bias $ee^*$, and
+Theorem~\ref{thm:slope} applies with $\varepsilon=ee^*$. The threshold (signal $\approx$ noise)
+therefore means $\nl\approx1/ee^{*2}=8\times10^{14}$--$8\times10^{16}$ molecules formed before
+autocatalysis takes over. If $\alpha_{\mathrm{crit}}$ is a molecular-number fluctuation, it corresponds
+to a coherent volume $1/(ee^*\alpha_{\mathrm{crit}}N_A)\approx0.8$--$8\,\mu$L. The Soai seeding phase
+is thus a near-optimal listener in the sense of Proposition~\ref{prop:sprt}: it counts background
+molecules and then switches to autocatalysis.
+
+\emph{What the threshold measures.} Because $P=\Phi(\varepsilon\sqrt{\nl})$, the threshold energy is
+$E^*=2RT\,z/\sqrt{\nl}$, with $z$ set by the required reliability. It is a property of the listening
+count, not of the chemistry alone. At the same listening density ($10^{21}$--$10^{22}$ molecules per
+litre), parity violation acting on each background molecule ($\varepsilon=\Delta E/2RT$) gives
+$P-\tfrac12\approx10^{-10}$--$10^{-6}$ at laboratory scale. A 98\% selection needs
+$\nl=8\times10^{27}$ (PVED $10^{-10}$\,J\,mol$^{-1}$) to $8\times10^{33}$ ($10^{-13}$\,J\,mol$^{-1}$),
+i.e.\ a single coherent decision over $10^{6}$--$10^{7}$\,L, a few Olympic pools, or
+$10^{12}$--$10^{13}$\,L. HB's ``five to seven orders of magnitude in energy'' is ten to fourteen orders
+of magnitude in listening count.
+
+\subsection{An ultracold amplifier}
+\label{sec:ultracold}
+
+Mart\'{\i}nez-Gil, Bargue\~no and Miret-Art\'es~\cite{MartinezGil2026} propose to form chiral molecules
+in a Bose--Einstein condensate at 1\,nK, where mean-field feedback, tunnelling and thermal conversion
+act on the PVED. Their rate equations (their Eqs.~24--28) are deterministic, and they report a full
+enantiomeric excess independent of the number $N_0$ of molecules formed, even for
+$\varepsilon=10^{-4}$\,Hz. We solved the master equation for $x=N_{\mathrm L}-N_{\mathrm R}$
+(formation $\pm1$, conversion $\pm2$) with the same rates (implicit five-band solver; checked against
+exact Gillespie simulation at $N_0=200$ within $1\sigma$) [exact numerics, Fig.~\ref{fig:ultracold}].
+\begin{itemize}
+\item As printed, Eqs.~(27)--(28) make the feedback restoring; their figures are reproduced only with
+the opposite, self-reinforcing sign, which is probably a typographical error.
+\item Each run still ends almost homochiral, but its \emph{sign} is random. For HSOH
+($\varepsilon=0.012$\,Hz, conversion $6\times10^7$\,Hz) the PV hand wins with probability 0.547,
+0.706 and 0.976 for $N_0=10^3$, $10^4$ and $10^5$: the outcome depends on $N_0$.
+\item The claim for $\varepsilon=10^{-4}$\,Hz does not survive: 0.5001 at $N_0=10^5$ for their Fig.~3
+parameters, and 0.524 at their own $N_0=10^6$ with the fastest conversion. A 98\% selection at
+$N_0=10^6$ needs $\varepsilon\ge4.1\times10^{-3}$\,Hz.
+\item The HSOH claim holds at their $N_0=10^6$. For H$_2$Te$_2$ ($\varepsilon=90$\,Hz$>kT/h=20.8$\,Hz)
+no amplification is needed: the Boltzmann factor alone gives $\tanh(4.3)\approx1$.
+\end{itemize}
+In our currency, $\rho\,\nl=(\Phi^{-1}(P)/h)^2$ with $h=\varepsilon/kT$ per conversion event. Slow
+conversion hears 0.045 events per molecule (the decision locks at the first conversions); fast
+conversion hears 41--150. The Lean bound is not binding here, since there are $10^{12}$ conversion
+events; the listening efficiency is. Averaging many runs, as proposed, needs about $4\times10^3$
+repetitions for a $3\sigma$ signal at $\varepsilon=10^{-4}$\,Hz and $N_0=10^6$.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/fig_ultracold.pdf}
+\caption{Ultracold PV amplifier~\cite{MartinezGil2026} with counting noise: probability that the
+PV-favoured hand wins, against the number $N_0$ of molecules formed. The deterministic model gives 1
+everywhere. With intrinsic noise every run is still nearly homochiral, but the hand is random unless
+$\varepsilon$ and $N_0$ are large enough.}
+\label{fig:ultracold}
+\end{figure}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.82\textwidth]{figures/fig_unified.pdf}
+\caption{The listening diagram. Every mechanism selects with $P=\Phi(\varepsilon\sqrt{\rho\,\nl})$,
+and $\rho\,\nl\le\E_0[\#\text{chiral events}]$ (Theorem~\ref{thm:slope}). Solid, dashed and dotted:
+$P=0.98$, $0.84$ (signal equals noise) and $0.60$. Filled orange: KN 1985 (window events); open:
+all biased events of their sweep. Pink: the HB threshold, placed on the signal-equals-noise line.
+Dotted pink: the listening count of a Soai-like system of the indicated coherent volume. Blue: PVED
+estimates~\cite{Lente2006,Quack2022}, $\varepsilon=\Delta E/2RT$.}
+\label{fig:unified}
+\end{figure*}
+
+\emph{One line.} Figure~\ref{fig:unified} places KN and HB on one diagram. They differ in the
+listening count ($3\times10^{35}$ versus $10^{15}$--$10^{17}$), not in the physics.
+
+%=====================================================================================================
+\section{The thermodynamics of listening}
+\label{sec:thermo}
+
+Two currencies measure a decision: the number of chiral events it hears, and the entropy it
+produces. Kinetic listening records each event irreversibly. Is that necessary?
+
+\subsection{Listening at equilibrium [Lean]}
+
+Let a mirror-symmetric chemistry relax to equilibrium. Parity violation tilts its Gibbs measure,
+$\pi_\varepsilon=\pi\,e^{\varepsilon c}/Z$, where $c=\#\mathrm L-\#\mathrm D$.
+
+\begin{theorem}[equilibrium listening]\label{thm:eq}
+$\partial_\varepsilon\E_\varepsilon[w]|_0=\mathrm{Cov}_0(w,c)$, and for every odd $|w|\le1$
+\begin{equation}
+  S^2\le\Var_0(c),\qquad(\PL-\PD)^2\le\frac{Z(2\varepsilon)}{Z(\varepsilon)^2}-1
+\end{equation}
+(\lean{eq\_slope\_bound}, \lean{eq\_selection\_bound}). A chain started at equilibrium obeys the same
+bound at every time: waiting does not help (\lean{eq\_time\_bound}). For $K$ independent homochiral
+blocks of $m$ molecules, $\Var_0(c)=Km^2=Nm$ (\lean{blocks\_variance}).
+\end{theorem}
+
+The equilibrium listening count is the variance of the chirality fluctuation without PV. Clustering
+multiplies it by the cluster size $m$, which is how phase-transition enhancement of PV
+works~\cite{Yamagata1966,SzaboNagy1999,Flambaum2025}: in our language a critical nucleus of $N_c$
+molecules is one ``super-event'' with weight $N_c^2$, consistent with the event bounds.
+
+\emph{Numerics.} A Curie--Weiss cluster of $m$ molecules with coupling $J$, racemizing in detailed
+balance, with PV in the reaction-network form of Theorem~\ref{thm:cme} [numerics,
+Fig.~\ref{fig:entropic}]. The entropy produced by relaxation is exactly $D(\pi_0\Vert\pi_\varepsilon)$,
+and data processing bounds it below by $-\tfrac12\ln(1-\delta^2)$. Independent molecules ($J=0$,
+majority read-out) use the entropy with efficiency $2/\pi$; a bistable cluster ($J=1.5$) approaches 1.
+At $\delta=0.96$ the entropy floor is $1.27\,k_B$, independent of $\varepsilon$. An independent pool
+needs $1.7\times10^{10}$\,mol ($\varepsilon=2\times10^{-17}$) and produces $2.1\,k_B$; a single bistable
+cluster needs $1.1\times10^{17}$ molecules and $1.27\,k_B$ but must cross a barrier of
+$1.3\times10^{16}\,kT$.
+
+\emph{Trade-off.} There is no single most efficient mechanism; the answer depends on the scarce
+resource. Equilibrium listening is cheapest in entropy (``listen at equilibrium, read once, then
+amplify''). Clustering is cheapest in molecules. Threshold kinetics is cheapest in events and time
+but records every event irreversibly. Ergodicity is the catch: crystal chirality does not equilibrate
+without driving~\cite{SaitoHyuga2009}.
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_entropic.pdf}
+\caption{Listening at equilibrium: Curie--Weiss clusters of $m$ molecules, coupling $J$,
+$\varepsilon=0.01$. (a) Equilibrium selection. (b) Event efficiency: Lean event floor over the events
+actually spent; a bistable cluster pays with barrier crossings. (c) Entropy efficiency: the
+data-processing floor $-\tfrac12\ln(1-\delta^2)$ over the entropy produced; independent molecules with
+majority read-out reach $2/\pi$, bistable clusters approach 1.}
+\label{fig:entropic}
+\end{figure*}
+
+\subsection{Memory requires dissipation [Lean]}
+
+A kinetic mechanism accumulates evidence over time. Lang \emph{et al.}~\cite{LangFisherMoraMehta2014}
+and Mehta and Schwab~\cite{MehtaSchwab2012} showed in models that inference beyond equilibrium costs
+energy. For barrier (kinetic) perturbations, the response thermodynamic uncertainty relation bounds
+the response by dissipation~\cite{PtaszynskiRTUR2024,AslyamovRTUR2025}. Parity violation is an
+energy (vertex) perturbation, $\ln k_{xy}\mathrel{+}=\varepsilon(c_y-c_x)/2$, for which we found no such
+bound. Let $F_{xy}=\pi_xk_{xy}$ be the stationary fluxes, $J=(F-F^{\mathsf T})/2$ the probability
+currents and $A_{xy}=\ln(F_{xy}/F_{yx})$ the edge affinities.
+
+\begin{theorem}[memory cost]\label{thm:mem}
+For a stationary chain and every reference values $a$, $k$,
+\begin{equation}
+  |S_n|\le2\sqrt{\Var_\pi(c)}+\sqrt{n\sum_{x,y}\frac{(c_x-a)^2J_{xy}^2}{F_{xy}}}
+\end{equation}
+(\lean{memory\_cost\_bound}). In detailed balance ($J=0$), $|S_n|\le2\sqrt{\Var_\pi(c)}$ for every $n$:
+there is no memory without currents (\lean{no\_memory\_without\_current}). Per edge,
+$J^2(1/F_{xy}+1/F_{yx})=\sigma_e\sinh(A)/(2A)\le\cosh(A)\,\sigma_e/2$, with $\sigma_e$ the edge entropy
+production (\lean{edge\_dissipation\_le}).
+\end{theorem}
+
+The proof splits the PV score into a Gibbs-compatible part, whose contribution telescopes and stays
+below $2\sqrt{\Var}$, and a residual $(c_x-a)J_{xy}/F_{xy}$, controlled by Cram\'er--Rao. In continuous
+time this reads
+\begin{equation}
+  \Sigma_t\ge\frac{2\big(|S_t|-2\sqrt{\Var_0(c)}\big)^2}{\Vert c-a\Vert_\infty^2\cosh A_{\max}}.
+\end{equation}
+Near equilibrium ($A_{\max}\to0$) and for single-molecule chirality, \emph{every effective event beyond
+equilibrium costs at least $2kT$}, where the effective number of events is $S^2$. Far from equilibrium
+the constant weakens by $\cosh A_{\max}$.
+
+\begin{conjecture}\label{conj:mem}
+$|S_t|\le\sqrt{\Var_0(c)}+m\sqrt{\Sigma_t/2}$, with $m=\max_{\text{edges}}|(c_x+c_y)/2-\bar c|$.
+\end{conjecture}
+\noindent When the chiral states are short-lived intermediates the vertex perturbation becomes an
+effective barrier perturbation and the conjecture coincides with the proven
+R-TUR~\cite{AslyamovRTUR2025}. Numerically [Fig.~\ref{fig:memcost}] the slope stays below 0.494 of the
+Lean bound on 2000 random networks, the conjecture ratio below 0.027, and an adversarial search over
+complete graphs with rates $e^{\pm12}$ finds at most 0.77. At $\delta=0.96$ and PVED
+$10^{-13}$\,J\,mol$^{-1}$, a near-equilibrium kinetic mechanism must produce at least
+$2S^2\approx4.5\times10^{33}\,k_B$ beyond equilibrium, against $1.3$--$2.1\,k_B$ for equilibrium
+listening.
+
+\begin{figure*}[t]
+\includegraphics[width=0.85\textwidth]{figures/fig_memcost.pdf}
+\caption{Memory costs dissipation. (a) Molecule-plus-counter memory ($M=80$): the selection slope grows
+beyond the equilibrium bound $2\sqrt{\Var_0(c)}$ only as entropy is produced; dotted: the conjectured
+bound. (b) Selection beyond equilibrium, $(|S_t|-\sqrt{\Var_0})^2$, against $m^2\Sigma_t/2$ for random
+networks (worst time of each) and counter memories; no point crosses the conjectured line.}
+\label{fig:memcost}
+\end{figure*}
+
+%=====================================================================================================
+\section{Decision domains}
+\label{sec:domains}
+
+A \emph{decision domain} is a set of molecules that ends up with one shared hand. In the sodium chlorate
+experiments of Kondepudi \emph{et al.}~\cite{Kondepudi1990} each crystal is a domain in an unstirred
+vessel, while stirring makes the whole vessel one domain. The listening count of
+Secs.~\ref{sec:bounds}--\ref{sec:listen} belongs to one domain. Two questions follow: how do independent
+domains combine, and how large can one domain be? Spatial models of
+homochiralization~\cite{BrandenburgMultamaki2004,MultamakiBrandenburg2005,HochbergZorzano2007} and
+nucleation studies~\cite{ArangoRestrepo2023} address both for specific mechanisms.
+
+\subsection{Racing and voting [Lean]}
+
+Domains combine in two ways. They \emph{vote} when the outcome depends on many of them (mixing,
+coarsening, majority); information then adds up. They \emph{race} when one of them takes over (the first
+nucleus, the first replicator).
+
+\begin{theorem}[sign-blind winner]\label{thm:blind}
+Let $K$ domains break symmetry independently, with any joint law of timings or sizes independent of
+the signs, and let the winner be chosen by any rule that looks only at timings or sizes. Then the
+global selection is an average of single-domain selections: it never exceeds the best domain, and
+equals it for identical domains (\lean{blind\_winner\_le}, \lean{blind\_winner\_iid}).
+\end{theorem}
+
+\begin{theorem}[nucleation race]\label{thm:race}
+In a memoryless race in which each step produces an L nucleus with probability $p_{\mathrm L}$, a D
+nucleus with probability $p_{\mathrm D}$, or nothing,
+$P(\mathrm L\text{ first})-P(\mathrm D\text{ first})=\frac{p_{\mathrm L}-p_{\mathrm D}}{p_{\mathrm L}+p_{\mathrm D}}(1-q^n)$
+(\lean{race\_sel}). If sites nucleate L and D with rates $\lambda_ie^{\pm x_i}$, the selection is a
+rate-weighted average of $\tanh x_i$ and at most $\tanh\max_i|x_i|$, for any number of sites and any
+horizon (\lean{nucleation\_race\_bound}).
+\end{theorem}
+
+For a critical nucleus of $m$ molecules PV shifts the barrier by $m\varepsilon$ in units of $kT$
+($x=m\varepsilon$). With PVED $10^{-13}$\,J\,mol$^{-1}$ and $m=10^2$, $10^4$ and $10^6$ the selection is
+$2\times10^{-15}$, $2\times10^{-13}$ and $2\times10^{-11}$, however large the planet and however long the
+race. Numerically, majority voting over $K$ domains of selection 0.05 reaches 0.13, 0.39, 0.89 and 1
+for $K=11$, $101$, $1001$ and $10^4$, while racing stays at 0.05 for every $K$ [Fig.~\ref{fig:agg}(a);
+Monte Carlo with correlated timings confirms Theorem~\ref{thm:blind}].
+
+\subsection{How large is one domain?}
+
+A part of the system that cannot influence the decision before it commits does not count
+(\lean{outside\_irrelevant}): the bounds hold with the events of the causal cone alone. Suppose the
+decision reads a chirality signal transported with effective diffusivity $D$, i.e.\ a Gaussian-weighted
+local average. Its listening count $(\sum w)^2/\sum w^2$ is the number of events in the effective
+volume $(8\pi Dt)^{d/2}$ [numerics], so a window $\tau$ in $d$ dimensions hears
+\begin{equation}
+  n_{\mathrm{cone}}(\tau)=\frac{q\,(8\pi D)^{d/2}\tau^{1+d/2}}{1+d/2},
+\end{equation}
+with $q$ the chiral events per unit volume and time. Table~\ref{tab:cone} inverts this for the Lean
+floor. Through molecular diffusion alone, KN chemistry needs a window of 2500 years and a domain of
+44\,m; mixing shortens both. The whole $4\times10^9$\,L of KN's lake is one domain once
+$D\ge8\times10^{-9}$\,m$^2$\,s$^{-1}$, eight times molecular diffusion. A domain is therefore not
+hard to make. What matters is \emph{how it commits}: through a nucleation race (Theorem~\ref{thm:race})
+PV's share stays $\lesssim10^{-11}$; through a slow critical passage the required domain is modest.
+
+\begin{table*}[t]
+\caption{Window $\tau$ and domain size $\xi=\sqrt{8\pi D\tau}$ needed for the Lean floor
+($\delta=0.96$, PVED $10^{-13}$\,J\,mol$^{-1}$, $d=3$). $q$ in m$^{-3}$\,s$^{-1}$; $D$ in
+m$^2$\,s$^{-1}$.}
+\label{tab:cone}
+\begin{ruledtabular}
+\begin{tabular}{llll}
+chemistry ($q$) & molecular diffusion, $D=10^{-9}$ & weak convection, $10^{-5}$ & turbulent lake, $10^{-2}$\\
+\hline
+KN 1985 chemistry ($6.0\times10^{17}$) & 2500\,yr, 44\,m & 9.8\,yr, 280\,m & 0.16\,yr, 1.1\,km\\
+racemization, 0.1\,M, $t_{1/2}=10^3$\,yr ($1.3\times10^{15}$) & $2.8\times10^4$\,yr, 150\,m & 113\,yr, 950\,m & 1.8\,yr, 3.8\,km\\
+racemization, 1\,mM, $t_{1/2}=10^5$\,yr ($1.3\times10^{11}$) & $1.1\times10^6$\,yr, 950\,m & $4.5\times10^3$\,yr, 6\,km & 71\,yr, 24\,km\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_aggregation.pdf}
+\caption{Decision domains. (a) Global selection of $K$ independent domains, each with selection 0.05:
+majority voting adds up, a sign-blind race does not (Theorem~\ref{thm:blind}). (b) Listening window and
+(c) domain size needed for the Lean event floor ($\delta=0.96$, PVED $10^{-13}$\,J\,mol$^{-1}$,
+$d=3$), against the effective transport coefficient, for three chemistries (Table~\ref{tab:cone}).
+Dotted: molecular diffusion.}
+\label{fig:agg}
+\end{figure*}
+
+%=====================================================================================================
+\section{Rival chiral biases}
+\label{sec:rivals}
+
+Parity violation is not the only chiral influence on a prebiotic decision. Three kinds of noise must be
+distinguished. \emph{Achiral noise} (temperature fluctuations, counting noise) has no sign; Hochberg
+\emph{et al.}~\cite{Hochberg2022PRR,Hochberg2023PCCP} showed in open Frank models that it can wash out
+PV selectivity. A \emph{fluctuating chiral rival} (KN's random circularly polarised light, or twilight
+light whose handedness reverses between dawn and dusk~\cite{Angel1972}) changes sign many times during
+the window; it averages out and only lowers $\rho$. A \emph{persistent chiral rival} keeps its sign
+for the whole window: a crystal face, a magnetized deposit, the light of one star-forming region, a
+delivered enantiomeric excess. Its sign is random across domains or histories, with some density $f$.
+We found no mechanism-independent treatment of this case.
+
+The domain sees only the total bias $\varepsilon+\eta$. Let $g(u)=P(\mathrm L|u)-P(\mathrm D|u)$ be its
+response to a total bias $u$. We assume only \emph{monotonicity}: a larger L bias never makes L less
+likely. Nothing is assumed about the number of events heard, the amplification or the time.
+
+\begin{theorem}[masking ceiling]\label{thm:mask}
+If the rival bias has a density $f\le M$ on $[a,b]$ and $g$ is monotone with $|g|\le1$, then
+\begin{equation}
+  0\le\E[g(\eta+\varepsilon)]-\E[g(\eta)]\le2\varepsilon M
+\end{equation}
+(\lean{masking\_bound}). For a mirror-symmetric rival ($f$ even, $g$ odd) the selection itself lies in
+$[0,2\varepsilon M]$ (\lean{masked\_selection}); for a Gaussian rival of spread $s$ it is at most
+$\sqrt{2/\pi}\,\varepsilon/s$ (\lean{gauss\_masking}). The bound is attained by a uniform rival and a
+sharp threshold (\lean{masking\_tight}).
+\end{theorem}
+
+\noindent\emph{Proof.} The shift integrates $(g(x+\varepsilon)-g(x))f(x)\le M(g(x+\varepsilon)-g(x))$,
+and $\int_a^b(g(x+\varepsilon)-g(x))\,dx=\int_b^{b+\varepsilon}g-\int_a^{a+\varepsilon}g\le2\varepsilon$. $\square$
+
+\begin{theorem}[shared rival]\label{thm:common}
+Let a rival component be shared by all domains, with density $\le M_{\mathrm c}$, and let the global
+response be monotone in the shared bias for every configuration of everything else (local rivals,
+counting noise, timings, the number of domains). Then PV moves the global selection by at most
+$2\varepsilon M_{\mathrm c}$ (\lean{common\_rival\_bound}). The number of domains does not enter.
+\end{theorem}
+
+\emph{Gaussian model.} A domain hearing $n$ effective events and deciding by the sign of its excess
+selects with [CAS; Monte Carlo within 0.003]
+\begin{equation}
+  \PL-\PD=2\Phi\Big(\frac{\varepsilon}{\sqrt{1/n+s^2}}\Big)-1\ \to\ 2\Phi(\varepsilon/s)-1.
+\end{equation}
+Listening saturates at $n\approx1/s^2$; beyond that the rival, not the counting noise, decides
+[Fig.~\ref{fig:rival}(a)]. The listening law becomes
+\begin{equation}
+  P_{\mathrm{fav}}=\Phi\Big(\varepsilon\big/\sqrt{1/(\rho\,\nl)+s_{\mathrm{eff}}^2}\Big),\quad
+  s_{\mathrm{eff}}^2=s_{\mathrm c}^2+\frac{s_{\mathrm{loc}}^2}{M_{\mathrm p}},
+\end{equation}
+where $M_{\mathrm p}=(\sum w)^2/\sum w^2$ is the listening count of the rival's own independent patches
+(crystal faces, deposits, episodes). A local rival averages out over many patches; a shared one does
+not. With a shared rival of $10\varepsilon$, majority voting over $10^5$ domains stops at 0.080
+[Fig.~\ref{fig:rival}(b)]. For PVED $10^{-13}$\,J\,mol$^{-1}$ and $\delta=0.96$, every persistent rival
+in the domain must satisfy $s_{\mathrm{eff}}\le\varepsilon/z=9.8\times10^{-18}$ ($z=\Phi^{-1}(0.98)$),
+however long the domain listens.
+
+\emph{Why a density.} If $M_{\mathrm p}$ patches have \emph{exactly} equal strength and random signs,
+their sum can vanish exactly, and PV then decides those ties: the selection is
+$P(\text{tie})\approx\sqrt{2/(\pi M_{\mathrm p})}$ (0.08 for 100 patches), independent of
+$\varepsilon$. Any spread of strengths at the $10^{-17}$ level removes this coincidence; the density
+assumption of Theorem~\ref{thm:mask} excludes it.
+
+\begin{table*}[t]
+\caption{Known chiral influences (orders of magnitude). $x$: bias per affected event,
+$x=\mathrm{artanh}$ of the reported asymmetry; $\varepsilon=2.0\times10^{-17}$ (PVED
+$10^{-13}$\,J\,mol$^{-1}$). Requirement for PV to reach $\delta=0.96$: $\phi$ is the share of chiral
+events the rival touches, $M_{\mathrm p}$ the number of independent rival patches in the domain, $a$ the
+dawn--dusk asymmetry.}
+\label{tab:rivals}
+\begin{ruledtabular}
+\begin{tabular}{p{0.37\textwidth}llp{0.17\textwidth}p{0.2\textwidth}}
+influence & $x$ & $x/\varepsilon$ & sign structure & requirement\\
+\hline
+CPL, twilight sky ($P_c\sim10^{-3}$~\cite{Angel1972}, $g\sim0.03$~\cite{Meierhenrich2005}; upper estimate)
+  & $1.5\times10^{-5}$ & $7\times10^{11}$ & reverses dawn/dusk & $a\phi\le6.5\times10^{-13}$\\
+CPL, star-forming region ($P_c\le0.17$ in OMC-1~\cite{Bailey1998,Chrysostomou2000})
+  & $2.6\times10^{-3}$ & $1\times10^{14}$ & shared by a disk & $\phi\le3.9\times10^{-15}$, any $K$\\
+chiral calcite face ($\sim10\%$ adsorption excess~\cite{Hazen2001})
+  & $0.10$ & $5\times10^{15}$ & local; both hands~\cite{Frondel1978} & $M_{\mathrm p}\ge10^{32}$ ($\phi=1$)\\
+magnetite, CISS ($\sim60\%$ ee per crystallization~\cite{Ozturk2023})
+  & $0.69$ & $3\times10^{16}$ & magnetization; may be regional & $\phi\le1.4\times10^{-17}$ if shared\\
+meteoritic isovaline (L-ee $18.5\%$~\cite{GlavinDworkin2009})
+  & $0.19$ & $9\times10^{15}$ & shared (L) & $\phi\le5\times10^{-17}$\\
+$\beta$ electrons, Vester--Ulbricht ($\sim3\times10^{-4}$~\cite{DreilingGay2014})
+  & $3\times10^{-4}$ & $1.5\times10^{13}$ & PV's own sign & exceeds PVED once $\phi\ge7\times10^{-14}$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/fig_rival.pdf}
+\caption{Rival chiral biases. (a) Selection of one domain against the number of events heard (in units
+of $1/\varepsilon^2$), for Gaussian persistent rivals of spread $s$: listening saturates at
+$2\Phi(\varepsilon/s)-1\le\sqrt{2/\pi}\,\varepsilon/s$. (b) Majority vote of $K$ domains, each with a
+local rival of $10\varepsilon$, with and without a shared rival: the shared rival stops the vote at its
+own ceiling (Theorem~\ref{thm:common}). (c) Known chiral influences, bias per affected event
+(Table~\ref{tab:rivals}).}
+\label{fig:rival}
+\end{figure*}
+
+Table~\ref{tab:rivals} lists known influences. Per affected event they exceed PV by
+$10^{12}$--$10^{17}$. Local rivals with random signs (mineral faces) can average out over many
+independent patches. Shared rivals (the light of one star-forming region, meteoritic excess, possibly
+magnetized deposits) cannot be outvoted by any number of domains; the PVED can decide only if they touch
+fewer than about $10^{-16}$ of the chiral events. Parity violation also has a second channel:
+longitudinally polarised $\beta$ electrons~\cite{DreilingGay2014}, $10^{13}$ times stronger per event
+than the PVED. If PV chose the hand, the numbers make this channel the more likely route, although
+nothing requires both channels to favour the same enantiomer and the share of radiolytic events is
+unknown.
+
+%=====================================================================================================
+\section{Synthesis: what parity violation needs}
+\label{sec:synth}
+
+\begin{table*}[t]
+\caption{Chiral events, in moles, for $\delta=0.96$. Necessary: Theorem~\ref{thm:finite} (Lean).
+Sufficient: the threshold switch (Proposition~\ref{prop:sprt}). Closed: cooperative autocatalysis of
+order $h$ at homochiral yield 0.5. Ocean water: $7\times10^{22}$\,mol.}
+\label{tab:req}
+\begin{ruledtabular}
+\begin{tabular}{lllll}
+PVED (J\,mol$^{-1}$) & necessary (any mechanism) & sufficient (threshold switch) & closed, $h=2$ & closed, $h=3$\\
+\hline
+$10^{-13}$ & $2.7\times10^{9}$ & $1.6\times10^{10}$ & $4\times10^{26}$ & $4\times10^{18}$\\
+$10^{-11}$ & $2.7\times10^{5}$ & $1.6\times10^{6}$ & $4\times10^{20}$ & $4\times10^{13}$\\
+$10^{-10}$ & $2.7\times10^{3}$ & $1.6\times10^{4}$ & $4\times10^{17}$ & $1\times10^{11}$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+Table~\ref{tab:req} collects the event requirements. The bound alone does not exclude parity violation:
+with the larger PVED estimates, $10^4$--$10^6$\,mol of events suffice for an optimal listener. What
+excludes it in most settings is the inefficiency of realistic mechanisms (closed cooperative vessels
+need more than the ocean; linear autocatalysis never suffices) and, beyond listening, the way decisions
+commit and the presence of rivals. Combining the layers, parity violation can choose the hand only if
+\begin{enumerate}
+\item \emph{one decision hears enough events}: at least $1.6\times10^{33}$ for PVED
+$10^{-13}$\,J\,mol$^{-1}$ (Theorems~\ref{thm:finite}--\ref{thm:cme});
+\item \emph{the decision commits slowly}: a nucleation race caps PV at $\tanh(m\varepsilon)$ and
+racing domains do not add up (Theorems~\ref{thm:blind}--\ref{thm:race}), whereas a slow critical
+passage over a domain of tens of metres to kilometres can suffice (Table~\ref{tab:cone});
+\item \emph{the decision is clean}: every persistent chiral rival is excluded or averaged to
+$s_{\mathrm{eff}}\lesssim10^{-17}$, and shared rivals touch fewer than $\sim10^{-16}$ of the events
+(Theorems~\ref{thm:mask}--\ref{thm:common});
+\end{enumerate}
+and it pays for kinetic listening with at least $2kT$ per effective event near equilibrium
+(Theorem~\ref{thm:mem}), or listens at equilibrium for about $1\,k_B$ if the system can equilibrate
+(Theorem~\ref{thm:eq}).
+
+None of these conditions is shown to fail; together they turn ``is the PVED large enough?'' into
+measurable questions. Did prebiotic symmetry breaking lock in through nucleation or through a slow
+passage? Which persistent chiral influences were present in the deciding volume, and how many
+independent patches did they form? Was radiolysis a significant source of chiral events?
+
+\emph{Limitations.}
+\begin{itemize}
+\item $\varepsilon=\Delta E/2RT$ assumes that the PVED of the relevant barriers is of the order of the
+ground-state PVED.
+\item Machine-checked: the bounds of Secs.~\ref{sec:bounds}, \ref{sec:opt} and the Lean-labelled
+statements of Secs.~\ref{sec:listen}--\ref{sec:rivals}. Not machine-checked: the central-limit step
+behind the listening count, the asymptotic laws of Corollary~\ref{cor:laws}, the continuous-time limit
+and the far-from-equilibrium constant of Theorem~\ref{thm:mem} (Conjecture~\ref{conj:mem} is open), the
+causal-cone scaling, the Gaussian rival model and all numerical reanalyses.
+\item Theorem~\ref{thm:slope} and Theorem~\ref{thm:mem} are linear-response statements; finite
+$\varepsilon$ is covered by Theorems~\ref{thm:finite} and~\ref{thm:cme}.
+\item The rival theorems assume a monotone response and a rival density; Theorem~\ref{thm:common}
+assumes monotonicity of the global response and summarises the remaining randomness by a finite
+mixture.
+\item The rival catalogue gives orders of magnitude; the wavelength dependence of $g$, the sign
+structure of magnetite deposits and whether delivered excess enters the deciding chemistry are open.
+\item Chemistry parameters $q$ and $D$ are representative; finite volumes cut off the causal cone.
+\item The HB reanalysis uses the preprint~\cite{HB2019pre} without its supporting information.
+\end{itemize}
+
+%=====================================================================================================
+\section{Conclusion}
+
+A single inequality, proven in Lean~4 for every mirror-symmetric stochastic reaction network, limits
+what parity violation can do: the sensitivity of the outcome is at most the square root of the expected
+number of chiral events. Within this bound every mechanism is characterised by how many of those events
+it actually hears, which places Kondepudi--Nelson, Hawbaker--Blackmond and an ultracold amplifier on
+one line. Listening is cheap at equilibrium and costs at least $2kT$ per effective event when evidence
+is stored in time. Decisions that commit through a race do not add up, and a nucleation race caps
+parity violation at $\tanh(m\varepsilon)$ on any scale. A persistent chiral rival caps it at
+$2\varepsilon M$ for any listening count, and known rivals are $10^{12}$--$10^{17}$ times stronger per
+event. The question ``is the PVED large enough?'' becomes three: can $10^{33}$ chiral events be heard by
+one decision, does that decision commit slowly, and is it clean?
+
+\begin{acknowledgments}
+Code development, data analysis and drafting of this manuscript were assisted by an AI system (Claude,
+Anthropic); the author is responsible for the content.
+\end{acknowledgments}
+
+\section*{Data availability}
+The Lean~4 development (\texttt{ChiralBound}, 96 theorems, with an axiom audit run by continuous
+integration), the exact dynamic-programming, master-equation and Langevin codes, the symbolic checks, the
+183 numerical tests and the scripts that produce every figure are available at
+\url{https://github.com/SinanGokmen/homochirality-bounds}.
+
+\appendix
+
+%=====================================================================================================
+\section{The Lean development}
+\label{app:lean}
+
+All theorems are checked by Lean~4 with Mathlib; \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for each of them.
+
+\begin{table*}[t]
+\caption{The 96 audited theorems, by file.}
+\label{tab:leanall}
+\begin{ruledtabular}
+\begin{tabular}{lp{0.78\textwidth}}
+\texttt{Basic} & \lean{curie}, \lean{selection\_bound}, \lean{pv\_selection\_bound}\\
+\texttt{TV} & \lean{tv\_bound}, \lean{tv\_le\_chi2}, \lean{selection\_chain}\\
+\texttt{Fisher} & \lean{sens\_sq\_le}, \lean{fisher\_le\_count}, \lean{pv\_hasDerivAt}, \lean{pv\_slope\_bound}\\
+\texttt{Tight} & \lean{kw\_equality}, \lean{walk\_mirror}, \lean{threshold\_attains\_bound}, \lean{threshold\_efficiency}\\
+\texttt{Info} & \lean{miSym\_eq\_binEntropy}, \lean{miSym\_le\_sq}, \lean{info\_bound}, \lean{pv\_info\_bound}\\
+\texttt{Listen} & \lean{nListen\_le}, \lean{nListen\_const}, \lean{posProb\_standard}, \lean{gaussian\_linear\_selection}\\
+\texttt{KN} & \lean{kn\_eq7\_is\_event\_counting}\\
+\texttt{Binarize} & \lean{integral\_abs\_gaussian\_sq}, \lean{binary\_slope\_sq\_le}, \lean{sign\_attains}\\
+\texttt{SPRT} & \lean{hh\_harmonic}, \lean{wald}, \lean{undecided\_le}, \lean{sprt\_rate}, \lean{sprt\_finite\_eps}, \lean{tanh\_mul\_artanh}, \lean{sprt\_tanh}\\
+\texttt{CRN} & \lean{jump\_stochastic}, \lean{jump\_mirror}, \lean{jump\_pv}, \lean{jump\_count}, \lean{crn\_curie}, \lean{crn\_selection\_bound}, \lean{crn\_slope\_bound}\\
+\texttt{MassAction} & \lean{maProp\_mirror}, \lean{maNext\_mirror}, \lean{massAction\_selection\_bound}, \lean{massAction\_slope\_bound}, \lean{mirror\_closed}, \lean{frank\_slope\_bound}\\
+\texttt{CTMC} & \lean{hasSum\_exp\_mulVec}, \lean{gen\_eq\_unif}, \lean{cme\_selection\_bound}, \lean{cme\_curie}, \lean{cme\_quotient\_bound}, \lean{cme\_slope\_bound}\\
+\texttt{Equilibrium} & \lean{gexp\_hasDerivAt}, \lean{eq\_slope\_bound}, \lean{eq\_selection\_bound}, \lean{stationary\_expect}, \lean{eq\_time\_bound}, \lean{blocks\_partition}, \lean{blocks\_selection\_bound}, \lean{blocks\_variance}, \lean{blocks\_slope\_bound}\\
+\texttt{MemoryCost} & \lean{lin\_hasDerivAt}, \lean{sens\_gibbs}, \lean{fisher\_stat}, \lean{slope\_split\_bound}, \lean{vres\_mean}, \lean{vres\_gibbs}, \lean{memory\_cost\_bound}, \lean{no\_memory\_without\_current}, \lean{vscore\_mean}, \lean{vscore\_vertex}, \lean{edge\_dissipation}, \lean{edge\_dissipation\_le}\\
+\texttt{Aggregation} & \lean{sum\_prod\_sign}, \lean{blind\_winner\_sel}, \lean{blind\_winner\_le}, \lean{blind\_winner\_iid}, \lean{raceL\_closed}, \lean{race\_sel}, \lean{race\_bound}, \lean{race\_sites}, \lean{tanh\_rate\_ratio}, \lean{tanh\_mono}, \lean{nucleation\_race\_bound}, \lean{expect\_prod\_fst}, \lean{outside\_irrelevant}\\
+\texttt{Rival} & \lean{rival\_ii}, \lean{shift\_integral}, \lean{strip\_le}, \lean{masking\_bound}, \lean{odd\_integral\_zero}, \lean{masked\_selection}, \lean{masking\_tight}, \lean{gauss\_peak}, \lean{gauss\_masking}, \lean{common\_rival\_bound}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\emph{Modelling choices that the formalization makes explicit.} Finite state spaces (open systems are
+covered when a finite box does not cut the conserved totals); discrete time for the chain theorems,
+with the master equation reached by uniformization; the PV bias as a multiplicative change of chiral
+propensities; Theorem~\ref{thm:mem} for stationary chains; the rival theorems on a bounded support,
+uniformly in its size.
+
+\section{Numerical methods}
+\label{app:num}
+
+Exact dynamic programming over molecule counts (closed vessels, up to $N=3\times10^4$); master-equation
+solutions and chemical Langevin integration (open reactor, KN); a five-band implicit master-equation
+solver checked against Gillespie simulation (ultracold amplifier); Curie--Weiss clusters with exact mean
+first-passage times (equilibrium listening); random and adversarial Markov networks (memory cost); Monte
+Carlo of races and votes; quadrature and Monte Carlo for the rival models. 183 automated tests check the
+closed forms against the numerics and the Lean statements in their discrete form.
+
+\bibliography{refs}
+
+\end{document}

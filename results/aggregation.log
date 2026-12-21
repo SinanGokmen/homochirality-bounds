@@ -1,0 +1,45 @@
+Decision domains
+
+1. Combining K independent domains, each with selection d1 = 0.05
+      K  vote (majority)  race (sign-blind)
+      1           0.0500             0.0500
+     11           0.1348             0.0500
+    101           0.3858             0.0500
+   1001           0.8867             0.0500
+  10001           1.0000             0.0500
+ 100001           1.0000             0.0500
+
+   Poisson nucleation race (first critical nucleus of m molecules wins): selection = tanh(m eps), any number of sites
+   PVED 1e-13 J/mol, m = 1e+02: selection 2.02e-15
+   PVED 1e-13 J/mol, m = 1e+04: selection 2.02e-13
+   PVED 1e-13 J/mol, m = 1e+06: selection 2.02e-11
+   PVED 1e-10 J/mol, m = 1e+02: selection 2.02e-12
+   PVED 1e-10 J/mol, m = 1e+04: selection 2.02e-10
+   PVED 1e-10 J/mol, m = 1e+06: selection 2.02e-08
+
+2. Causal cone, d = 3: listening window and domain size for the Lean event floor (delta = 0.96)
+   PVED 1e-13 J/mol: n >= 1.61e+33 chiral events in one domain
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  moleküler difüzyon   tau =  2.46e+03 yr   xi =      44.2 m
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  zayıf konveksiyon    tau =       9.8 yr   xi =       279 m
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  türbülanslı göl      tau =     0.155 yr   xi =  1.11e+03 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  moleküler difüzyon   tau =  2.84e+04 yr   xi =       150 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  zayıf konveksiyon    tau =       113 yr   xi =       947 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  türbülanslı göl      tau =      1.79 yr   xi =  3.77e+03 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  moleküler difüzyon   tau =  1.13e+06 yr   xi =       947 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  zayıf konveksiyon    tau =   4.5e+03 yr   xi =  5.98e+03 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  türbülanslı göl      tau =      71.4 yr   xi =  2.38e+04 m
+   PVED 1e-10 J/mol: n >= 1.61e+27 chiral events in one domain
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  moleküler difüzyon   tau =       9.8 yr   xi =      2.79 m
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  zayıf konveksiyon    tau =     0.039 yr   xi =      17.6 m
+     KN 1985 kimyası (sürekli üretim)     q = 5.98e+17 m⁻³s⁻¹  türbülanslı göl      tau =  0.000619 yr   xi =        70 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  moleküler difüzyon   tau =       113 yr   xi =      9.47 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  zayıf konveksiyon    tau =      0.45 yr   xi =      59.8 m
+     rasemleşme, 0.1 M, t½ = 10³ yıl      q = 1.32e+15 m⁻³s⁻¹  türbülanslı göl      tau =   0.00714 yr   xi =       238 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  moleküler difüzyon   tau =   4.5e+03 yr   xi =      59.8 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  zayıf konveksiyon    tau =      17.9 yr   xi =       377 m
+     rasemleşme, 1 mM, t½ = 10⁵ yıl       q = 1.32e+11 m⁻³s⁻¹  türbülanslı göl      tau =     0.284 yr   xi =   1.5e+03 m
+
+3. KN 1985 lake: 4e9 L listening for 3972 yr as one domain
+   molecular diffusion cone volume in the window: 1.77e+05 m³ (lake 4e+06 m³)
+   transport needed to make the whole lake one cone: D >= 8e-09 m²/s (molecular 1e-9; any real lake mixing exceeds it)
+   events in a molecular-diffusion cone over the window: 5.3e+33 (KN window total 3e+35)

@@ -1,0 +1,60 @@
+kT/h at 1 nK = 20.837 Hz (E = h f)
+
+1. Deterministic rate equations, ee(0.1 s) for Lambda = 0/100/200 Hz
+   self-reinforcing sign (reproduces their figures)
+     H2Te2  +0.9996  +1.0000  +1.0000
+     H2Se2  +0.2803  +0.9903  +0.9999
+     HSOH   +0.0006  +0.9822  +0.9999
+   Eqs. (27)-(28) as printed
+     H2Te2  -0.9996  -0.9644  -0.7136
+     H2Se2  -0.2803  -0.0846  -0.0496
+     HSOH   -0.0006  -0.0002  -0.0001
+   their Fig. 3 claim (delta = 10 Hz, Lambda = 300 Hz, 3 s): eps = 1e-4 -> 1.0000, 1e-2 -> 1.0000
+
+2. Master equation vs exact Gillespie (N0 = 200, delta = 30 Hz, Lambda = 100 Hz)
+   eps = 0.5: ME 0.5955   Gillespie 0.5967 +- 0.0090
+   eps = 2.0: ME 0.8333   Gillespie 0.8377 +- 0.0067
+
+3. P(favoured hand wins) with intrinsic noise; deterministic model gives 1 in every case
+   HSOH: ε = 0.012 Hz, δ = 6×10⁷ Hz
+     N0 =     1000  P_win = 0.5466  <ee> = +0.0931  <|ee|> = 0.9996  det = 0.9999  (cached)
+     N0 =     3000  P_win = 0.5971  <ee> = +0.1942  <|ee|> = 0.9998  det = 0.9999  (cached)
+     N0 =    10000  P_win = 0.7056  <ee> = +0.4110  <|ee|> = 0.9999  det = 0.9999  (cached)
+     N0 =    30000  P_win = 0.8537  <ee> = +0.7074  <|ee|> = 0.9999  det = 0.9999  (cached)
+     N0 =   100000  P_win = 0.9760  <ee> = +0.9520  <|ee|> = 0.9999  det = 0.9999  (cached)
+   ε = 10⁻² Hz, δ = 10 Hz (their Fig. 3)
+     N0 =     1000  P_win = 0.5013  <ee> = +0.0026  <|ee|> = 0.9997  det = 1.0000  (cached)
+     N0 =    10000  P_win = 0.5041  <ee> = +0.0081  <|ee|> = 1.0000  det = 1.0000  (cached)
+     N0 =    30000  P_win = 0.5070  <ee> = +0.0140  <|ee|> = 1.0000  det = 1.0000  (cached)
+     N0 =   100000  P_win = 0.5128  <ee> = +0.0256  <|ee|> = 1.0000  det = 1.0000  (cached)
+   ε = 10⁻⁴ Hz, δ = 10 Hz (their Fig. 3)
+     N0 =     1000  P_win = 0.5000  <ee> = +0.0000  <|ee|> = 0.9997  det = 1.0000  (cached)
+     N0 =    10000  P_win = 0.5000  <ee> = +0.0001  <|ee|> = 1.0000  det = 1.0000  (cached)
+     N0 =   100000  P_win = 0.5001  <ee> = +0.0003  <|ee|> = 1.0000  det = 1.0000  (cached)
+   N0 = 1e6, delta = 6e7 Hz, Lambda = 200 Hz:
+     eps = 0.0001 Hz  P_win = 0.5238  <ee> = +0.0477  det = 0.9999
+     eps = 0.001 Hz  P_win = 0.7224  <ee> = +0.4448  det = 0.9999
+
+4. Scaling logit(P_win) = c * eps * N0^a
+   fast: exponent a = 0.649
+   slow2: exponent a = 0.500
+   fast, N0 = 1e6 direct: logit/eps = 953.9 per Hz
+   fast, N0 = 1e6 direct: logit/eps = 956.5 per Hz
+   fast: exponent between N0 = 1e5 and 1e6: a = 0.491 (falls toward 1/2)
+   fast: eps for P = 0.98 at N0 = 1e6: 4.07e-03 Hz (direct);  at 1e7: ~1.3e-03 Hz
+   slow (delta = 10 Hz): eps for P = 0.98 at N0 = 1e+06: 2.40e-01 Hz
+   slow (delta = 10 Hz): eps for P = 0.98 at N0 = 1e+07: 7.59e-02 Hz
+
+5. Listening count rho*n_listen = (Phi^-1(P_win) / h)^2, h = eps/kT
+   fast  N0 =     1000  rho*n_listen =  4.13e+04  (= 41.3 per molecule)
+   fast  N0 =     3000  rho*n_listen =  1.82e+05  (= 60.7 per molecule)
+   fast  N0 =    10000  rho*n_listen =  8.81e+05  (= 88.1 per molecule)
+   fast  N0 =    30000  rho*n_listen =  3.34e+06  (= 111 per molecule)
+   fast  N0 =   100000  rho*n_listen =  1.18e+07  (= 118 per molecule)
+   slow2 N0 =     1000  rho*n_listen =      44.9  (= 0.0449 per molecule)
+   slow2 N0 =    10000  rho*n_listen =       448  (= 0.0448 per molecule)
+   slow2 N0 =    30000  rho*n_listen =  1.35e+03  (= 0.0448 per molecule)
+   slow2 N0 =   100000  rho*n_listen =  4.48e+03  (= 0.0448 per molecule)
+   slow4 N0 =     1000  rho*n_listen =      44.9  (= 0.0449 per molecule)
+   slow4 N0 =    10000  rho*n_listen =       448  (= 0.0448 per molecule)
+   slow4 N0 =   100000  rho*n_listen =  4.48e+03  (= 0.0448 per molecule)

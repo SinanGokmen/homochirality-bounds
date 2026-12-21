@@ -1,0 +1,23 @@
+Memory cost of chiral selection (vertex perturbation along chirality c)
+
+Random networks (2000, n = 3..9): max s / Lean bound = 0.494, max conjecture ratio = 0.027
+Adversarial search, max conjecture ratio (must stay < 1): n=4: 0.767, n=5: 0.766, n=6: 0.773, n=7: 0.744
+
+Molecule + counter memory (one chiral molecule, counter of M states)
+  M   dmu   Var0    sigma      chi   s_inf 2sqrtVar  s/Lean   conj
+ 10   0.3  0.664   0.0275  0.00691   0.758    1.630   0.379  0.000
+ 10   1.0  0.659    0.314   0.0817   1.317    1.623   0.327  0.055
+ 10   3.0  0.650     3.14     1.11   2.386    1.613   0.260  0.110
+ 10  10.0  0.645       78      290   2.582    1.607   0.069  0.039
+ 40   0.3  0.666   0.0294  0.00737   1.616    1.632   0.375  0.102
+ 40   1.0  0.665    0.331   0.0862   4.726    1.630   0.391  0.283
+ 40   3.0  0.662     3.25     1.15   9.164    1.628   0.302  0.234
+ 40  10.0  0.661       80      297  10.083    1.626   0.068  0.079
+ 80   0.3  0.666   0.0297  0.00745   3.059    1.633   0.378  0.230
+ 80   1.0  0.666    0.334    0.087   9.338    1.632   0.423  0.359
+ 80   3.0  0.665     3.27     1.16  18.214    1.630   0.311  0.262
+ 80  10.0  0.664     80.3      298  20.082    1.630   0.068  0.088
+
+Physical reading, target delta = 0.96, slope ~ delta/eps, near-equilibrium mechanism (A_max -> 0):
+  dE = 1e-13 J/mol: slope 4.76e+16, entropy beyond equilibrium >= 2 slope^2 = 4.53e+33 k_B
+  dE = 1e-10 J/mol: slope 4.76e+13, entropy beyond equilibrium >= 2 slope^2 = 4.53e+27 k_B

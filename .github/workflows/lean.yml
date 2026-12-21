@@ -1,0 +1,25 @@
+name: lean
+on: [push, pull_request]
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch prebuilt Mathlib
+        run: lake exe cache get
+      - name: Build ChiralBound
+        run: lake build
+      - name: Axiom audit (96 theorems, standard axioms only, no sorry)
+        run: |
+          lake env lean Audit.lean | tee audit.txt
+          n=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" audit.txt)
+          echo "theorems on standard axioms: $n"
+          test "$n" -eq 96
+          if grep -q "sorryAx" audit.txt; then echo "sorry found"; exit 1; fi

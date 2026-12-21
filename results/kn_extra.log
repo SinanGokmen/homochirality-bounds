@@ -1,0 +1,18 @@
+1. Listening window, gamma = 0.05, critical time t_c = 15.17, kernel peak 16.87
+   V= 10  exact peak  32.38   S= 10.086  kernel S= 10.102  S/sqrt(F)=0.422
+   V= 20  exact peak  29.62   S= 16.022  kernel S= 14.286  S/sqrt(F)=0.477
+   V= 40  exact peak  23.88   S= 23.205  kernel S= 20.203  S/sqrt(F)=0.491
+
+2. Stationary bistable regime: S_stat = d/d eps [P(L) - P(D)] at fixed lambda
+   lambda=2.0  V=  5  S_stat=   4.782  S/V=0.956  S/sqrtV=2.138
+   lambda=2.0  V= 10  S_stat=   9.020  S/V=0.902  S/sqrtV=2.853
+   lambda=2.0  V= 20  S_stat=  16.918  S/V=0.846  S/sqrtV=3.783
+   lambda=2.0  V= 40  S_stat=  32.817  S/V=0.820  S/sqrtV=5.189
+   lambda=2.5  V=  5  S_stat=   7.166  S/V=1.433  S/sqrtV=3.205
+   lambda=2.5  V= 10  S_stat=  14.187  S/V=1.419  S/sqrtV=4.486
+   lambda=2.5  V= 20  S_stat=  28.805  S/V=1.440  S/sqrtV=6.441
+   lambda=2.5  V= 40  S_stat=  60.212  S/V=1.505  S/sqrtV=9.520
+   -> S_stat ~ V. The theorem still holds: reaching stationarity takes the Kramers
+      time, and S <= sqrt(F) with F = (biased-event rate) x (time).
+
+wall time 110.2 s

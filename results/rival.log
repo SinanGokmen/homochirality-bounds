@@ -1,0 +1,37 @@
+Rival chiral biases
+
+1. One domain, Gaussian persistent rival of spread s (units of eps); selection 2 Phi(eps / sqrt(1/n + s^2)) - 1
+   n eps^2 :     1e-01     1e+00     1e+01     1e+02     1e+04     1e+08   limit    Lean ceiling
+   s =   0.0 eps    0.2482    0.6827    0.9984    1.0000    1.0000    1.0000   1.0000   inf
+   s =   0.3 eps    0.2471    0.6618    0.9782    0.9984    0.9991    0.9991   0.9991   2.6596
+   s =   1.0 eps    0.2370    0.5205    0.6596    0.6803    0.6827    0.6827   0.6827   0.7979
+   s =   3.0 eps    0.1815    0.2482    0.2597    0.2610    0.2611    0.2611   0.2611   0.2660
+   s =  10.0 eps    0.0760    0.0793    0.0796    0.0797    0.0797    0.0797   0.0797   0.0798
+   s = 100.0 eps    0.0080    0.0080    0.0080    0.0080    0.0080    0.0080   0.0080   0.0080
+   Listening saturates at n ~ 1/s^2: beyond that the rival, not counting noise, decides.
+
+2. PVED 1e-13 J/mol: eps = 2.02e-17. For selection 0.96 even with infinite listening, every persistent rival in the domain must have s <= eps/z = 9.8e-18 (z = 2.054).
+2. PVED 1e-10 J/mol: eps = 2.02e-14. For selection 0.96 even with infinite listening, every persistent rival in the domain must have s <= eps/z = 9.8e-15 (z = 2.054).
+
+3. Rival catalogue (PVED 1e-13 J/mol). x = per-event bias on the events the rival touches.
+   rival                                        x     x/eps  requirement for PV to reach 0.96
+   CPL, alacakaranlık gökyüzü            1.50e-05   7.4e+11  alternates dawn/dusk: cancels up to a persistent residual a*phi; need a*phi <= 6.5e-13
+   CPL, yıldız oluşum bölgesi            2.55e-03   1.3e+14  touched share phi <= 3.9e-15 (shared sign: no averaging, any K)
+   Kiral kalsit yüzü (adsorpsiyon)       1.00e-01   5.0e+15  independent patches in the domain M >= 1.0e+32 (phi = 1), or touched share phi <= 9.8e-17 for one patch
+   Manyetit CISS (kristallenme)          6.93e-01   3.4e+16  touched share phi <= 1.4e-17 (shared sign: no averaging, any K)
+   Meteoritik izovalin                   1.87e-01   9.3e+15  touched share phi <= 5.2e-17 (shared sign: no averaging, any K)
+   β elektronları (Vester–Ulbricht)      3.00e-04   1.5e+13  not a rival: PV's own sign via beta electrons; overtakes PVED once phi >= 6.7e-14
+
+4. Majority of K domains, local rival 10 eps in each, common rival s_c shared by all (infinite listening)
+   K        :        1       11      101     1001    10001   100001   ceiling
+   s_c =   0.0   0.0797   0.2134   0.5785   0.9884   1.0000   1.0000   inf
+   s_c =   3.0   0.0763   0.1663   0.2418   0.2590   0.2609   0.2611   0.2660
+   s_c =  10.0   0.0564   0.0747   0.0790   0.0796   0.0796   0.0797   0.0798
+   s_c = 100.0   0.0079   0.0080   0.0080   0.0080   0.0080   0.0080   0.0080
+   With a shared rival the vote stops at 2 Phi(eps/s_c) - 1: K never enters (Lean common_rival_bound).
+
+5. Why the Lean bound needs a rival density: M patches of exactly equal strength and random sign leave exact ties, which PV decides:
+   selection = P(tie) = 0.080 (M = 100), 8.0e-04 (M = 1e6), whatever eps. A spread of strengths at the 1e-17 level removes it.
+
+6. Scale: PV's whole drift in the KN 1985 window is n eps = 6.1e+18 excess molecules (1.0e-05 mol) over 3972 yr. A persistent rival that moves the same
+   chemistry by that many molecules at the decisive moment matches it.

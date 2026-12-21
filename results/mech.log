@@ -1,0 +1,86 @@
+1. Threshold (SPRT) mechanism: fair coins until |l-d| = c, then copy leader
+     N    c          S    sqrt(F)  S/sqrt(F C0)
+   400    5    5.00000    5.00000      1.000000
+   400   10    9.94241    9.96357      0.998580
+  2000   20   19.96619   19.97851      0.999487
+  2000   30   28.43281   28.98608      0.983025
+
+2. Large-N laws, S/sqrt(N) (exact DP) vs asymptotic formula
+   voter: sqrt(2/pi) = 0.7979
+   N=   300  S/sqrtN=0.7972
+   N=  1000  S/sqrtN=0.7977
+   N=  3000  S/sqrtN=0.7978
+   N= 10000  S/sqrtN=0.7979
+   N= 30000  S/sqrtN=0.7979
+   kappa=1e-01
+     N=   300  linear 0.7001 (Yule 0.6367)   coop 0.7490 (2k^1/4 1.1247)  Y_lin=0.112 Y_coop=0.107
+     N=  1000  linear 0.7003 (Yule 0.6385)   coop 0.7484 (2k^1/4 1.1247)  Y_lin=0.062 Y_coop=0.060
+     N=  3000  linear 0.7003 (Yule 0.6391)   coop 0.7482 (2k^1/4 1.1247)  Y_lin=0.036 Y_coop=0.035
+     N= 10000  linear 0.7004 (Yule 0.6393)   coop 0.7481 (2k^1/4 1.1247)  Y_lin=0.020 Y_coop=0.019
+     N= 30000  linear 0.7004 (Yule 0.6393)   coop 0.7481 (2k^1/4 1.1247)  Y_lin=0.011 Y_coop=0.011
+   kappa=1e-02
+     N=   300  linear 0.4390 (Yule 0.4256)   coop 0.5558 (2k^1/4 0.6325)  Y_lin=0.316 Y_coop=0.356
+     N=  1000  linear 0.4453 (Yule 0.4382)   coop 0.5544 (2k^1/4 0.6325)  Y_lin=0.178 Y_coop=0.228
+     N=  3000  linear 0.4471 (Yule 0.4418)   coop 0.5541 (2k^1/4 0.6325)  Y_lin=0.104 Y_coop=0.142
+     N= 10000  linear 0.4478 (Yule 0.4431)   coop 0.5539 (2k^1/4 0.6325)  Y_lin=0.057 Y_coop=0.081
+     N= 30000  linear 0.4480 (Yule 0.4435)   coop 0.5539 (2k^1/4 0.6325)  Y_lin=0.033 Y_coop=0.047
+   kappa=1e-03
+     N=   300  linear 0.1839 (Yule 0.1576)   coop 0.3442 (2k^1/4 0.3557)  Y_lin=0.733 Y_coop=0.723
+     N=  1000  linear 0.2053 (Yule 0.1966)   coop 0.3422 (2k^1/4 0.3557)  Y_lin=0.500 Y_coop=0.601
+     N=  3000  linear 0.2160 (Yule 0.2128)   coop 0.3416 (2k^1/4 0.3557)  Y_lin=0.313 Y_coop=0.475
+     N= 10000  linear 0.2202 (Yule 0.2191)   coop 0.3415 (2k^1/4 0.3557)  Y_lin=0.176 Y_coop=0.336
+     N= 30000  linear 0.2214 (Yule 0.2209)   coop 0.3414 (2k^1/4 0.3557)  Y_lin=0.103 Y_coop=0.225
+   kappa=1e-04
+     N=   300  linear 0.0761 (Yule 0.0283)   coop 0.2023 (2k^1/4 0.2000)  Y_lin=0.961 Y_coop=0.920
+     N=  1000  linear 0.0681 (Yule 0.0476)   coop 0.1988 (2k^1/4 0.2000)  Y_lin=0.883 Y_coop=0.868
+     N=  3000  linear 0.0766 (Yule 0.0683)   coop 0.1979 (2k^1/4 0.2000)  Y_lin=0.732 Y_coop=0.803
+     N= 10000  linear 0.0879 (Yule 0.0852)   coop 0.1976 (2k^1/4 0.2000)  Y_lin=0.500 Y_coop=0.709
+     N= 30000  linear 0.0931 (Yule 0.0922)   coop 0.1975 (2k^1/4 0.2000)  Y_lin=0.313 Y_coop=0.601
+   kappa=1e-05
+     N=   300  linear 0.0597 (Yule 0.0037)   coop 0.1218 (2k^1/4 0.1125)  Y_lin=0.996 Y_coop=0.982
+     N=  1000  linear 0.0358 (Yule 0.0067)   coop 0.1145 (2k^1/4 0.1125)  Y_lin=0.986 Y_coop=0.967
+     N=  3000  linear 0.0265 (Yule 0.0114)   coop 0.1128 (2k^1/4 0.1125)  Y_lin=0.961 Y_coop=0.946
+     N= 10000  linear 0.0256 (Yule 0.0191)   coop 0.1122 (2k^1/4 0.1125)  Y_lin=0.883 Y_coop=0.912
+     N= 30000  linear 0.0300 (Yule 0.0274)   coop 0.1121 (2k^1/4 0.1125)  Y_lin=0.732 Y_coop=0.867
+
+3. Listening profile p_n vs kernel prediction (N = 4000)
+   voter     S= 50.4595  kernel S= 50.4627  max|p - pred|/max(pred) = 0.000  coupling=0.8029
+   threshold S= 29.8991  sqrt(F)= 29.9357  coupling=0.9989
+   linear    S= 28.2943  kernel S= 28.3388  max|p - pred|/max(pred) = 0.003  coupling=0.4503
+   coop      S= 21.6032  kernel S= 21.5903  max|p - pred|/max(pred) = 0.003  coupling=0.4028
+
+4. With annihilation L+D->P, N = 160 (exact): S/sqrtN vs homochiral yield Y
+mechanism                       S/sqrtN       Y  intake     use
+voter+annih k2=1                 0.7966  0.0630  1.0000  0.7966
+linear k0=0.1 k2=0               0.6998  0.1533  0.9903  0.7067
+coop   k0=0.1 k2=0               0.7498  0.1448  0.9907  0.7569
+linear k0=0.01 k2=0              0.4319  0.4171  0.8840  0.4886
+coop   k0=0.01 k2=0              0.5575  0.4321  0.8701  0.6407
+linear k0=0.001 k2=0             0.1752  0.8298  0.5050  0.3469
+coop   k0=0.001 k2=0             0.3468  0.7781  0.5796  0.5984
+linear k0=0.0001 k2=0            0.0912  0.9786  0.1953  0.4670
+coop   k0=0.0001 k2=0            0.2072  0.9406  0.3194  0.6486
+linear k0=0.1 k2=1               0.6908  0.1792  0.9886  0.6988
+coop   k0=0.1 k2=1               0.7555  0.1333  0.9955  0.7589
+linear k0=0.01 k2=1              0.4139  0.5167  0.8469  0.4888
+coop   k0=0.01 k2=1              0.5335  0.5328  0.8278  0.6444
+linear k0=0.001 k2=1             0.1694  0.8736  0.4639  0.3651
+coop   k0=0.001 k2=1             0.3135  0.8705  0.4761  0.6585
+linear k0=0.0001 k2=1            0.0905  0.9844  0.1804  0.5014
+coop   k0=0.0001 k2=1            0.1972  0.9657  0.2649  0.7445
+linear k0=0.1 k2=100             0.5688  0.3613  0.9267  0.6138
+coop   k0=0.1 k2=100             0.7938  0.0811  0.9993  0.7944
+linear k0=0.01 k2=100            0.2366  0.8847  0.4630  0.5111
+coop   k0=0.01 k2=100            0.7033  0.3449  0.8976  0.7836
+linear k0=0.001 k2=100           0.1117  0.9862  0.1861  0.6001
+coop   k0=0.001 k2=100           0.4099  0.8131  0.5165  0.7937
+linear k0=0.0001 k2=100          0.0829  0.9986  0.0964  0.8603
+coop   k0=0.0001 k2=100          0.2365  0.9540  0.2782  0.8503
+threshold c=2                    0.1581  0.9875  0.1581  1.0000
+threshold c=4                    0.3162  0.9250  0.3162  1.0000
+threshold c=6                    0.4728  0.8133  0.4734  0.9988
+threshold c=8                    0.6092  0.6667  0.6176  0.9863
+threshold c=10                   0.7015  0.5193  0.7322  0.9581
+threshold c=12                   0.7531  0.3944  0.8155  0.9234
+
+wall time 80.0 s

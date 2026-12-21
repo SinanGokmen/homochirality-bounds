@@ -1,0 +1,23 @@
+Events needed for P(favoured hand) = 0.98 (Delta = 0.96); eps = dE/(2RT); rho = 0.623
+Columns: optimal = any mechanism (SPRT); voter = fixed n (Lente's binomial);
+slow = slow-passage window; coop2/coop3/switch = closed batch at yield 0.5 (total N).
+
+case                                               eps   optimal     voter      slow     coop2     coop3    switch
+Lente 2006 PVED, 1e-13 J/mol                  2.02e-17  9.31e+33  1.04e+34  1.66e+34  2.65e+50  2.17e+42  1.97e+34
+Kondepudi-Nelson g = 1e-17                    1.00e-17  3.79e+34  4.22e+34  6.77e+34  2.18e+51  1.25e+43  8.02e+34
+Quack 2022 PVED, 1e-11 J/mol                  2.02e-15  9.31e+29  1.04e+30  1.66e+30  2.65e+44  2.17e+37  1.97e+30
+Quack 2022 PVED, 1e-10 J/mol                  2.02e-14  9.31e+27  1.04e+28  1.66e+28  2.65e+41  6.87e+34  1.97e+28
+Hawbaker-Blackmond threshold, 1.5e-5 J/mol    3.03e-09  4.14e+17  4.61e+17  7.39e+17  7.86e+25  7.88e+21  8.77e+17
+
+In moles (divide by N_A = 6.022e23); ocean water ~ 7.4e+22 mol for scale:
+  Lente 2006 PVED, 1e-13 J/mol                 optimal  1.55e+10 mol   coop2  4.41e+26 mol   coop3  3.60e+18 mol
+  Kondepudi-Nelson g = 1e-17                   optimal  6.29e+10 mol   coop2  3.61e+27 mol   coop3  2.08e+19 mol
+  Quack 2022 PVED, 1e-11 J/mol                 optimal  1.55e+06 mol   coop2  4.41e+20 mol   coop3  3.60e+13 mol
+  Quack 2022 PVED, 1e-10 J/mol                 optimal  1.55e+04 mol   coop2  4.41e+17 mol   coop3  1.14e+11 mol
+  Hawbaker-Blackmond threshold, 1.5e-5 J/mol   optimal  6.87e-07 mol   coop2  1.31e+02 mol   coop3  1.31e-02 mol
+
+Linear (h = 1) autocatalysis at yield 0.5 needs alpha = kappa N = 1 seed per hand,
+and then S ~ ln(1 + N/2): Delta = 0.96 would need ln N ~ 1/eps, i.e. never.
+  (exact: N=1000 S=6.50, N=2000 S=7.19, N=4000 S=7.88, N=8000 S=8.57, N=16000 S=9.26)
+
+Fitted prefactors S = C N^beta at Y = 0.5: coop h=2: C=1.264, beta=0.333, coop h=3: C=0.944, beta=0.400, threshold: C=0.687, beta=0.500
