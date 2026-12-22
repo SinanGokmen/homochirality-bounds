@@ -1,0 +1,513 @@
+\documentclass[pre,twocolumn,superscriptaddress,amsmath,amssymb,floatfix,nofootinbib]{revtex4-2}
+\usepackage{graphicx,bm,booktabs,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\norm}[1]{\lVert #1\rVert_\pi}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_\pi}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\kB}{k_{\mathrm B}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\definecolor{Lc}{HTML}{2A78D6}
+\definecolor{Dc}{HTML}{EB6834}
+\begin{document}
+\raggedbottom
+\title{Store or dissipate: how a chiral decision remembers parity violation}
+\author{Sinan G\"okmen}
+\email{gokmens23@itu.edu.tr}
+\affiliation{Istanbul Technical University, Istanbul, T\"urkiye}
+\date{\today}
+
+\begin{abstract}
+The parity-violating energy difference between mirror-image molecules is about $10^{-17}\,k_BT$. A chemical system can
+let it choose a hand only by accumulating evidence over very many events, so it needs a memory. We ask what that memory
+costs. For any finite Markov network whose states carry a chirality $c$, we show that the response of any readout to the
+energy difference splits exactly into two parts: evidence \emph{stored} in $c$ itself, and evidence carried by probability
+currents. The first is at most $2\sqrt{\mathrm{Var}\,c}$, the second at most $m\sqrt{\Sigma/2}$, where $\Sigma$ is the entropy
+produced in units of $k_B$ and $m$ measures how far the chirality at the middle of a transition departs from a reference
+value. The bound holds at any distance from equilibrium, extends to driven chemistry, to arbitrary initial states and to
+finite bias, and for $N$ independent molecules $m$ does not grow with $N$. Both constants are optimal: the first is approached
+by large one-way rings, the second, for a definite initial state, by a threshold memory solved in closed form. Two mechanisms occupy the extremes. A threshold
+counter pays in dissipation. The slow critical passage of Kondepudi and Nelson stores: at criticality its response is
+$1/\sqrt2$ of the mean stored excess, whatever the rate constants. One might expect the first constant to
+be $1$, as it is for reversible systems. It is not: a six-state ring exceeds that value, and numerically four states suffice. The bounds and the six-state refutation are machine-checked in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Life uses one hand of its chiral molecules. Physics is not indifferent to the choice: the weak interaction gives two
+enantiomers slightly different energies, by an amount usually estimated near $10^{-17}\,k_BT$ at room
+temperature~\cite{Quack2022}. Whether this could have selected the hand of biology is an old
+question~\cite{Frank1953,KondepudiNelson1985,Blackmond2010}. Mirror-symmetric amplification can turn any small excess into
+homochirality~\cite{Frank1953,Hawbaker2019}; the difficulty is that thermal noise supplies excesses of its own.
+
+A single event favors one hand by about $10^{-17}$. A decision that reflects parity violation must therefore combine a vast
+number of events, and it must remember the earlier ones while the later ones occur. This paper is about the price of that
+memory. The answer we find is an alternative. Evidence can be \emph{stored} in the chiral composition of the system, in which
+case the composition must fluctuate strongly; or it can be written into some other record, in which case currents must flow and
+entropy must be produced. There is no third option (Fig.~\ref{fig:overview}).
+
+Bounds on response by dissipation are an active subject~\cite{Owen2020,Aslyamov2025,Kwon2025,Bao2024,VanVu2026}, and the
+dissipative half of our result rests on the same mechanism (Sec.~\ref{sec:prior}). What is specific here is that parity
+violation is an \emph{energy} perturbation: it changes the energies of states, not the heights of barriers. An energy
+perturbation can be answered without any dissipation, as every equilibrium system shows. The question is how to separate that
+part exactly. The tool is an identity (Lemma~\ref{mid}) that turns an energy perturbation into a stored part plus a
+current part weighted by the chirality at the midpoint of each transition.
+
+Results marked \textsf{[Lean]} are proved in Lean~4~\cite{Lean4} with Mathlib~\cite{Mathlib}. Those marked \textsf{[paper]} are
+proved here by hand, and those marked \textsf{[numerics]} are computed. Appendix~\ref{app:lean} lists what each formal
+statement covers.
+
+\begin{figure*}[t]
+\includegraphics[width=0.9\textwidth]{figures/fig_overview.pdf}
+\caption{The question and the answer. Parity violation makes the two mirror forms of a molecule differ in energy by a tiny amount, so a decision that reflects it must
+remember very many events. Left: the memory is the excess of one hand itself. Gray lines are sample histories of the excess during a slow passage through a critical point;
+its fluctuations grow, and with them the evidence it can hold. Right: the memory is a counter that moves up when an L intermediate forms and down when a D
+intermediate forms, and decides at a threshold. It holds almost no chirality but needs currents. The slope is the response of the outcome to parity
+violation (Sec.~\ref{sec:setting}); $m$ is defined in Theorem~\ref{main}. Trajectories are simulated and illustrative.}
+\label{fig:overview}
+\end{figure*}
+
+\section{Setting}\label{sec:setting}
+Let $X_t$ be a Markov jump process on a finite set of states with rates $Q_{xy}\ge0$ for $x\neq y$ and $\sum_yQ_{xy}=0$. A state may be
+the configuration of one molecule or of a whole flask. Each state has a chirality $c_x$; examples are $c=+1$ for L, $-1$ for D, $0$ for an
+achiral species, or $c=\#\mathrm L-\#\mathrm D$. Parity violation shifts the energy of state $x$ by $-\varepsilon c_x$ in units of $k_BT$,
+and we split the shift evenly between forward and backward rates,
+\begin{equation}\label{eq:pert}
+Q^\varepsilon_{xy}=Q_{xy}\,e^{\varepsilon(c_y-c_x)/2}\qquad(x\neq y).
+\end{equation}
+With $c=\pm1$ the enantiomers differ by $2\varepsilon$, so $\varepsilon\approx2\times10^{-17}$ for a difference of
+$10^{-13}$\,J\,mol$^{-1}$.
+
+A decision is a readout $w$ with $|w_x|\le1$, for instance $w=\pm1$ for a system that ends up L or D. Write
+$G_t(\varepsilon)=E_\varepsilon[w(X_t)]$ and call $S_t=\partial_\varepsilon G_t|_0$ the \emph{slope}. In a mirror-symmetric system
+$G_t(0)=0$ and the excess probability of the favored hand is $\varepsilon S_t$ to first order: parity violation matters when
+$S_t\sim1/\varepsilon\approx5\times10^{16}$.
+
+For now let the process start in a stationary law $\pi$ of the unperturbed rates. Then $S_t=\sum_x\pi_xu_t(x)$, where
+\begin{equation}\label{eq:var}
+\dot h=Qh,\quad \dot u=Qu+\dot Qh,\qquad h_0=w,\ u_0=0,
+\end{equation}
+and $\dot Q=\partial_\varepsilon Q^\varepsilon|_0$. Put $F_{xy}=\pi_xQ_{xy}$ and split it into traffic and current,
+\[T_{xy}=\tfrac12(F_{xy}+F_{yx}),\qquad J_{xy}=\tfrac12(F_{xy}-F_{yx}).\]
+The entropy production rate~\cite{Schnakenberg1976} in units of $\kB$ is
+$\sigma=\sum_{\{x,y\}}\sigma_{xy}$ with $\sigma_{xy}=(F_{xy}-F_{yx})\ln(F_{xy}/F_{yx})$, and $\Sigma_t=\sigma t$. We assume that
+$F_{xy}=0$ exactly when $F_{yx}=0$. We write $\ip fg=\sum_x\pi_xf_xg_x$, $\norm f^2=\ip ff$, $\bar c=\ip c1$ and $\Var\,c=\norm{c-\bar c}^2$.
+
+\section{Midpoint identity}
+\begin{lemma}[midpoint identity \textsf{[Lean]}]\label{mid}
+For all functions $h$ and all numbers $a,k$,
+\begin{multline*}
+\sum_{x,y}F_{xy}\frac{c_y-c_x}2(h_y-h_x)\\=-\ip{c-k}{Qh}+\sum_{x,y}J_{xy}\Big(\frac{c_x+c_y}2-a\Big)(h_y-h_x).
+\end{multline*}
+\end{lemma}
+\begin{proof}
+The midpoint is symmetric in $(x,y)$ and $h_y-h_x$ is antisymmetric, so $J$ may be replaced by $F$ in the last sum. The left side
+minus the last sum is then $-\sum F_{xy}(c_x-a)(h_y-h_x)$. The rows and columns of $F$ sum to zero when the diagonal
+$F_{xx}=\pi_xQ_{xx}$ is included, so this equals $-\sum F_{xy}c_xh_y=-\ip{c}{Qh}$, and $\ip{k}{Qh}=0$.
+\end{proof}
+The left side is $\sum_x\pi_x(\dot Qh)_x$, the rate at which the slope grows. Since $\sum_x\pi_x(Qu)_x=0$, integrating over time gives
+an exact decomposition,
+\begin{equation}\label{eq:split}
+\begin{split}
+S_t={}&\underbrace{\ip{c-k}{w-h_t}}_{\text{stored}}\\
+&+\underbrace{\int_0^t\!\sum_{x,y}J_{xy}\Big(\frac{c_x+c_y}2-a\Big)\big(h_s(y)-h_s(x)\big)ds}_{\text{carried by currents}} .
+\end{split}
+\end{equation}
+The first term is what the chirality of the present state says about the readout. It exists at equilibrium. The second
+vanishes with the currents. It also vanishes if every transition has the same midpoint $a$; then no amount
+of dissipation adds evidence. Because the choice of $a$ is free, it acts as a reference, and only deviations from it count [Fig.~\ref{fig:clock}(a)].
+
+\section{The bound}
+\begin{theorem}[store or dissipate \textsf{[Lean]}]\label{main}
+Let $|(c_x+c_y)/2-a|\le m$ on every transition that carries flux. Then for all $t\ge0$ and every readout $|w|\le1$,
+\begin{equation}\label{eq:main}
+|S_t|\le2\sqrt{\Var\,c}+m\sqrt{\Sigma_t/2}.
+\end{equation}
+\end{theorem}
+\begin{lemma}[\textsf{[Lean]}]\label{lm}
+$J_{xy}^2/T_{xy}\le\sigma_{xy}/4$.
+\end{lemma}
+\begin{proof}
+With $A=\ln(F_{xy}/F_{yx})$ one has $J=T\tanh(A/2)$ and $\sigma_{xy}=2JA$, so $J^2/T=J\tanh(A/2)\le JA/2=\sigma_{xy}/4$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{main}]
+In Eq.~\eqref{eq:split} take $k=\bar c$. The stored term is at most $\norm{c-\bar c}\norm{w-h_t}\le2\sqrt{\Var\,c}$, because
+$|h_t|\le1$. Call the current term $M_t$. Cauchy--Schwarz over transitions and time, with weight $T$, gives
+\[M_t^2\le m^2\Big(t\sum_{x,y}\frac{J_{xy}^2}{T_{xy}}\Big)\int_0^t\sum_{x,y}T_{xy}\big(h_s(y)-h_s(x)\big)^2ds.\]
+By Lemma~\ref{lm} the bracket is at most $\Sigma_t/2$, since each pair is counted twice. The integrand is
+$-\tfrac{d}{ds}\norm{h_s}^2$, so the integral is $\norm w^2-\norm{h_t}^2\le1$.
+\end{proof}
+The last step carries the meaning. The smoothing of $h$ is a finite budget: a readout has at most one unit of variance to
+lose, however long the process runs. Currents can convert this budget into evidence, and Lemma~\ref{lm} sets the exchange
+rate. No factor depends on the largest affinity, so the bound does not deteriorate far from equilibrium.
+
+\begin{corollary}\label{cor:rev}
+(i) If the stationary state is reversible, then $|S_t|\le\sqrt{\Var\,c}$ \textsf{[Lean]}.
+(ii) If all transitions share one midpoint, then $|S_t|\le2\sqrt{\Var\,c}$ for every $t$, whatever the dissipation.
+(iii) If $|S_t|>2\sqrt{\Var\,c}$, then $\Sigma_t\ge2\big(|S_t|-2\sqrt{\Var\,c}\big)^2/m^2$.
+\end{corollary}
+\begin{proof}
+(i) Now $J=0$, and $e^{tQ}$ is self-adjoint with spectrum in $[0,1]$, so $\norm{w-e^{tQ}w}\le\norm w\le1$. (ii) Take $m=0$. (iii) Rearrange Eq.~\eqref{eq:main}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=4pt]},font=\footnotesize,
+ L/.style={circle,draw=Lc,fill=Lc!18,minimum size=17pt,inner sep=0pt},
+ D/.style={circle,draw=Dc,fill=Dc!18,minimum size=17pt,inner sep=0pt},
+ N/.style={circle,draw=black!60,fill=black!5,minimum size=17pt,inner sep=0pt}]
+\node at (-3.6,1.5){\textbf{(a)}};
+\node[L] (a) at (-1.7,1.3){$+$};\node[D] (b) at (1.7,1.3){$-$};\node[L] (c) at (1.7,-0.2){$+$};\node[D] (d) at (-1.7,-0.2){$-$};
+\draw[->,thick] (a)--node[above]{slow}(b);\draw[<->,very thick] (b)--node[right]{fast}(c);
+\draw[->,thick] (c)--node[below]{slow}(d);\draw[->,thick] (d)--node[left]{slow}(a);
+\node[align=center,text=black!65] at (0,0.55){every step flips $c$:\\ $m=0$};
+\begin{scope}[yshift=-2.9cm]
+\node at (-3.6,1.2){\textbf{(b)}};
+\node[N] (l) at (-3.3,0){\scriptsize $-L$};\node at (-2.55,0){$\cdots$};
+\node[N] (i) at (-1.7,0){$i$};\node[N] (j) at (0.4,0){\scriptsize $i{+}1$};\node[N] (k) at (2.5,0){\scriptsize $i{+}2$};\node at (3.2,0){$\cdots$};\node[N] (r) at (3.9,0){\scriptsize $L$};
+\node[L] (A) at (-0.65,0.9){$A_i$};\node[D] (B) at (-0.65,-0.9){$B_i$};\node[L] (A2) at (1.45,0.9){};\node[D] (B2) at (1.45,-0.9){};
+\draw[->,thick](i)--(A);\draw[->,thick](A)--(j);\draw[->,thick](j)--(B);\draw[->,thick](B)--(i);
+\draw[->,thick](j)--(A2);\draw[->,thick](A2)--(k);\draw[->,thick](k)--(B2);\draw[->,thick](B2)--(j);
+\node[text=Dc] at (-3.3,-0.62){read D};\node[text=Lc] at (3.9,-0.62){read L};
+\end{scope}
+\end{tikzpicture}
+\caption{Two small machines. Blue states are L ($c=+1$), orange states D ($c=-1$), gray states achiral. Arrows show the direction of the net
+current; reverse steps also occur. (a) The four-state ring that violates Eq.~\eqref{eq:conj}. It gains no evidence from currents, yet its slope exceeds
+$\sqrt{\Var\,c}$. (b) Threshold memory: a counter moves up through L intermediates and down through D intermediates, and
+the decision is read when it reaches an end. It saturates the dissipative term.}
+\label{fig:machines}
+\end{figure}
+
+\begin{figure*}[t]
+\includegraphics[width=0.95\textwidth]{figures/fig_clock.pdf}
+\caption{Two ideas behind the bound. (a) What a current can record depends on the chirality at the middle of the step (green diamonds). With reference $a=0$, a direct
+flip between the hands has midpoint $0$ and records nothing, whereas making L or D from an achiral species has midpoints $\pm\frac12$ and does. (b) Why the constant is $2$.
+Dots are systems that start on the L half of a one-way ring of $128$ phases. After half a turn nearly all are on the D half: the present is the opposite of the past, and
+the slope, $1-\langle c_0c_t\rangle$, approaches $2$ for large rings. (c) A reversible system can only lose its correlation with the past, so the slope never exceeds $1$.}
+\label{fig:clock}
+\end{figure*}
+
+\section{The constant is two, not one}\label{sec:refute}
+At equilibrium the stored term is at most $\sqrt{\Var\,c}$. It is natural to guess that this holds in general, so that
+\begin{equation}\label{eq:conj}
+|S_t|\le\sqrt{\Var\,c}+m\sqrt{\Sigma_t/2}\qquad\text{(false)}
+\end{equation}
+with $a=\bar c$. Random networks do not reveal the failure: in them $m=0$ essentially never occurs, and that is
+where we find it.
+
+If $m=0$ then Eq.~\eqref{eq:split} leaves $S_t=\ip{c-k}{w-h_t}$, and for $c=\pm1$ with the readout $w=c$,
+\begin{equation}\label{eq:corr}
+S_t=1-\ip{c}{e^{tQ}c}.
+\end{equation}
+The slope exceeds $1$ as soon as the chirality at time $t$ is \emph{anticorrelated} with the chirality at time $0$. A
+reversible process never does this; a driven cycle can [Fig.~\ref{fig:clock}(b,c)].
+
+\begin{proposition}[\textsf{[Lean]}]\label{ce}
+Inequality~\eqref{eq:conj} is false. There is a six-state ring with rational rates, all steps reversible, $\bar c=0$, $m=0$ and $\Var\,c=1$, for which
+$S_t=1.0185\ldots>1$ at $t=\pi$.
+\end{proposition}
+The ring is given in Appendix~\ref{app:ce}. It has the closed form $S_\pi=\ip cw\,(1+e^{-21\pi/20})$, so the violation can be checked by hand. A discrete-time version is
+also proved.
+
+\emph{Which networks can violate it?} The condition $m=0$ is a statement about the graph of transitions. It requires $c_x+c_y=2a$ on
+every edge, so each connected part is two-colored by $c$: the graph is bipartite, and every step changes hands. On a graph
+without cycles a stationary state carries no currents, and Corollary~\ref{cor:rev}(i) applies. A violation therefore needs a cycle.
+With $m=0$ the cycle has even length, so at least four states are needed \textsf{[paper]}. Four are enough
+\textsf{[numerics]}: on the ring of Fig.~\ref{fig:machines}(a), with slow forward rates $2.5$, slow backward rates $10^{-3}$ and fast rates $400$, the
+slope at $t=1$ is $1.00994$ against $\sqrt{\Var\,c}=0.999999$. We computed this with 50 digits, once from Eq.~\eqref{eq:split} and once by numerical
+differentiation in $\varepsilon$. The fast pair acts as a single phase of zero mean chirality, so the ring behaves as a
+three-phase clock $(+,0,-)$. Whether three states can violate Eq.~\eqref{eq:conj} with $m\neq0$ is open.
+
+\begin{proposition}[\textsf{[paper]}]\label{two}
+The constant $2$ in Theorem~\ref{main} cannot be lowered.
+\end{proposition}
+\begin{proof}
+Take a ring with $n$ slow L states followed by $n$ slow D states, and join neighbors of equal hand through a fast state of the opposite
+hand. Every step flips $c$, so $m=0$. As the backward rates and the weights of the fast states vanish, the slow states form a one-way ring
+of $2n$ unit-rate steps carrying a square wave. At $t=n$ the number of steps is Poisson with mean $n$ and spread $\sqrt n\ll n$: the
+wave has moved by half a period and $\ip c{e^{tQ}c}\to-1$. By Eq.~\eqref{eq:corr}, $S_t\to2=2\sqrt{\Var\,c}$ as $n\to\infty$.
+\end{proof}
+Figure~\ref{fig:results}(a) shows the approach: a ring of 254 states reaches $1.80$.
+
+\begin{figure*}[t]
+\includegraphics[width=0.93\textwidth]{figures/fig_results.pdf}
+\caption{Numerical checks. (a) Slope over $\sqrt{\Var\,c}$, maximized over readouts at each time, for networks with $m=0$. The reversible
+network respects the value $1$; driven networks exceed it (maxima $1.010$, $1.058$ and $1.80$) and approach $2$. (b) Critical passage in universal units:
+the slope follows the stored excess $E|c|$ at equilibrium and is $1/\sqrt2$ of it at criticality. (c) Threshold memory: ratio of the slope to
+the dissipative term. Points are linear solves at the sizes $L$ shown; the curve is the closed form for $L\to\infty$. (d) Driven
+three-state molecules read collectively. With one reference for the whole system the dissipative term grows much faster than the slope;
+with one reference per molecule it does not. The slope may exceed this term because the full bound also contains the stored term.}
+\label{fig:results}
+\end{figure*}
+
+\section{Driven chemistry and many molecules}\label{sec:driven}
+Prebiotic chemistry is not stationary, and a flask holds more than one molecule. Let transitions be grouped into channels $r$ with
+time-dependent rates $q^r_{xy}(s)$, let $p_s$ solve the master equation from any initial law, and let $F^r_{xy}=p_s(x)q^r_{xy}(s)$ define $T^r,J^r$
+and the channel-resolved entropy production $\Sigma_t$ as before. Let $h_s(x)=E[w(X_t)|X_s=x]$. Each channel may have its own reference $b_r(x)$, as long
+as the channel does not change it: $b_r(x)=b_r(y)$ on its transitions. Let $\nu^r_x=\sum_y(F^r_{yx}-F^r_{xy})$ be the net flow into $x$ through channel $r$.
+\begin{theorem}[\textsf{[Lean]}]\label{driven}
+If $|(c_x+c_y)/2-b_r|\le m$ on the transitions of every channel, then for every $k$
+\begin{multline}\label{eq:driven}
+|S_t|\le E_{p_t}|c-k|+E_{p_0}|c-k|\\+\int_0^t\sum_{r,x}|\nu^r_x|\,|c_x-b_r(x)|\,ds+m\sqrt{\Sigma_t/2}.
+\end{multline}
+With $\mu=(c_x+c_y)/2-b_r$, the last term may be replaced by
+\[\Big(\tfrac12\int_0^t\sum_{r,\{x,y\}}\mu^2\sigma^r_{xy}\,ds\Big)^{1/2}.\]
+If the start is stationary and
+every channel is balanced ($\nu^r=0$), then $|S_t|\le2\sqrt{\Var\,c}+m\sqrt{\Sigma_t/2}$.
+\end{theorem}
+\begin{proof}
+Let $u_s$ be the derivative of $h_s$ in $\varepsilon$ and put $\Psi_s=\sum_xp_su_s+\sum_xp_s(c-k)h_s$. For a step $x\to y$ of channel $r$ write $\Delta f=f_y-f_x$. Then
+\[(c_y-c_x)\frac{h_x+h_y}2=\Delta[(c-b_r)h]-\Big(\frac{c_x+c_y}2-b_r\Big)\Delta h,\]
+and the master and backward equations give
+\[\dot\Psi=\sum_{r,x}\nu^r_x(c_x-b_r)h_x-\sum_r\sum_{x,y}J^r_{xy}\Big(\frac{c_x+c_y}2-b_r\Big)\Delta h.\]
+At the ends, $u_t=0$ and $S_t=\sum_xp_0u_0$. The first sum gives the third term of Eq.~\eqref{eq:driven}, since $|h|\le1$. For the second, note that without any
+stationarity
+\[\frac{d}{ds}\sum_xp_sh_s^2=\sum_r\sum_{x,y}T^r_{xy}(\Delta h)^2,\]
+so the time integral of the right side is at most $1$. Lemma~\ref{lm} in each channel and Cauchy--Schwarz finish the proof as before.
+\end{proof}
+The two boundary terms are the stored evidence at the end and at the beginning. The third term, \emph{relaxation}, is the chirality moved
+by unbalanced channels; it vanishes in a stationary system with balanced channels.
+
+\begin{corollary}[$N$ independent molecules \textsf{[Lean]}]\label{cor:N}
+Let $N$ independent copies of a stationary molecule be read collectively through any joint readout, with $c=\sum_ic(x_i)$. Then
+$|S_t|\le2\sqrt{N\,\Var\,c_1}+m\sqrt{N\Sigma^{(1)}_t/2}$, where $m$, $\Var\,c_1$ and $\Sigma^{(1)}$ belong to a single molecule.
+\end{corollary}
+\begin{proof}
+Let channel $i$ contain the transitions of molecule $i$, with reference $b_i=a+\sum_{j\ne i}c(x_j)$. Channel $i$ does not change $b_i$, the midpoint minus $b_i$ is the
+single-molecule one, and each channel is balanced in the product state. Variance and entropy production add.
+\end{proof}
+Without channel references $m$ would be of order $N$ and the bound useless [Fig.~\ref{fig:results}(d)]. Both terms scale as
+$\sqrt N$: independent molecules help only as independent samples do.
+
+\section{Two ways to remember}\label{sec:two}
+\subsection{Dissipating: the threshold memory}
+Consider the machine of Fig.~\ref{fig:machines}(b). A counter runs over $i=-L,\dots,L$ and starts at $0$. It moves up through a short-lived L
+intermediate and down through a short-lived D intermediate, and around each loop $i\to A_i\to i{+}1\to B_i\to i$ every step has affinity $\alpha$. When it reaches an
+end it is latched by a step of large affinity $\Lambda_0$ and the decision is read. This is Wald's sequential test~\cite{Wald1945} written as
+chemistry. Only the intermediates are chiral, and they are rarely occupied, so almost nothing is stored in $c$.
+
+\begin{proposition}\label{sat}
+As the weight of the intermediates vanishes,
+\begin{equation}\label{eq:sat}
+S=\frac L2\tanh\alpha,\qquad\Sigma=2\alpha L^2\tanh\alpha+\Lambda_0+O(1),
+\end{equation}
+and with $m=\tfrac12$ the ratio $S/(m\sqrt{\Sigma/2})$ tends to $\sqrt{\tanh\alpha/\alpha}$ as $L\to\infty$ at fixed $\Lambda_0$, and then to $1$ as $\alpha\to0$. Hence the coefficient of
+$m\sqrt{\Sigma_t/2}$ in Theorem~\ref{driven} cannot be lowered.
+\end{proposition}
+\begin{proof}
+Let $f=e^{\alpha/2}$ and $g=e^{-\alpha/2}$ be the rates along and against the current out of a counter state. Eliminating the intermediates, the counter steps up and down at
+the same rate $\kappa=(f^2+g^2)/(f+g)$, so $h$ is linear with slope $1/L$ and the mean exit time is $L^2/(2\kappa)$. The slope is gained at the
+rate $(f-g)/L$ and entropy is produced at the rate $4\alpha(f-g)$. Multiplying by the exit time and using
+$(f^2-g^2)/(f^2+g^2)=\tanh\alpha$ gives Eq.~\eqref{eq:sat}; the latch adds $\Lambda_0+O(1)$. The latch is treated as absorbing. Its leakage is of order $e^{-\Lambda_0}$ and
+is removed by letting $\Lambda_0$ grow more slowly than $L^2$.
+\end{proof}
+The harmonicity of $h$, the gain rate, the algebra of Eq.~\eqref{eq:sat} and the limit $\alpha\to0$ are \textsf{[Lean]}; the exit time, the elimination
+of the intermediates and the latch are \textsf{[paper]}. Linear solves of the full network give ratios from $0.852$ at $L=20$ to $0.993$ at $L=800$ [Fig.~\ref{fig:results}(c)].
+
+\subsection{Storing: the Kondepudi--Nelson passage}
+In the mechanism of Kondepudi and Nelson~\cite{KondepudiNelson1985} an open autocatalytic system is driven slowly through the point where its
+racemic state loses stability. Near that point the excess $c=\#\mathrm L-\#\mathrm D$ performs a biased random walk: events change $c$ by $\pm1$ at total rate
+$R$, and the drift is $r(s)c$ with $r=B\gamma s$, where $\gamma$ is the sweep rate of the control parameter and $B$ converts it into a growth rate. We
+include thermal noise only and use the Gaussian regime. Then
+$c$ has variance $v$ and its mean shifts by $\varepsilon u$, with
+\begin{equation}\label{eq:kn}
+\dot v=2r(s)\,v+R,\qquad\dot u=r(s)\,u+R/2 .
+\end{equation}
+The best readout is the sign of $c$, with slope $S=\sqrt{2/\pi}\,u/\sqrt v$, and the stored excess is $E|c|=\sqrt{2v/\pi}$. Therefore
+\begin{equation}\label{eq:ratio}
+\frac{S}{E|c|}=\frac uv .
+\end{equation}
+\begin{proposition}\label{kn}
+For a passage started long before criticality, $S/E|c|=1/\sqrt2$ at the critical point, independently of $R$, $B$ and $\gamma$. For constant $r<0$ the ratio is $1$.
+\end{proposition}
+\begin{proof}
+At $s=0$ Eq.~\eqref{eq:kn} gives $v=R\int_0^\infty e^{-B\gamma s^2}ds$ and $u=\tfrac R2\int_0^\infty e^{-B\gamma s^2/2}ds$, whose ratio is $1/\sqrt2$. The evaluation of
+the integrals is \textsf{[Lean]}, the Gaussian reduction \textsf{[paper]}. For constant $r$ the stationary values are $v=R/2|r|$ and $u=R/2|r|$.
+\end{proof}
+An exact driven birth--death chain on $401$ states reproduces the ratio $0.707$ \textsf{[numerics]}. The evidence at criticality is thus of the size of
+the excess present in the flask at that moment. Critical slowing down works as a memory because it makes $c$ fluctuate widely and
+relax slowly, and the past is written in $c$ itself.
+
+With the rate constants, volume and sweep of the original proposal, at criticality we find $S=1.5\times10^{17}$, a root-mean-square
+excess of $2.7\times10^{17}$ molecules out of $3.4\times10^{30}$, and an entropy production of only $0.37\,\kB$ in the walk of $c$
+\textsf{[numerics]}. The chemistry that drives the passage is another matter: it dissipates at least $2.4\times10^{36}\,\kB$. That
+entropy moves the system through its critical point. It does not pay for the memory. The bound~\eqref{eq:driven}, with weighted last term, is
+respected and is about four times the slope.
+
+There is no conflict between $0.37\,\kB$ and a slope of $10^{17}$. The midpoints here are $c\pm\tfrac12$, so $m$ is itself of the order of
+the excess, and the last term of Eq.~\eqref{eq:driven} is large even when almost no entropy is produced. Dissipation is the price of evidence kept \emph{outside} the
+chirality.
+
+\subsection{Side by side}
+Table~\ref{tab:side} compares the two machines at the same slope. The passage holds a large excess and spends almost nothing on it. A counter that is to reach the same slope
+holds no excess and must dissipate at least $2S^2/m^2$, here with $m=\tfrac12$. The two memories differ by more than thirty-five orders of magnitude in entropy, although they serve the
+same decision equally well.
+\begin{table}[h]
+\caption{Two memories with the same slope, $S=1.5\times10^{17}$.}\label{tab:side}
+\footnotesize
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+ & Critical passage & Threshold counter\\\hline
+Evidence kept in & excess $c$ & counter position\\
+Rms excess (molecules) & $2.7\times10^{17}$ & $\to0$\\
+Entropy of the memory ($\kB$) & $0.37$ & $\ge1.7\times10^{35}$\\
+Midpoint amplitude $m$ & of order $c$ & $1/2$\\
+Limit approached & $S/E|c|=1/\sqrt2$ & $S/(m\sqrt{\Sigma/2})\to1$
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section{Finite bias and the price for parity violation}
+A slope at $\varepsilon=0$ does not by itself bound a decision at $\varepsilon>0$. Since Theorem~\ref{driven} needs no stationarity, it applies at every bias.
+\begin{theorem}[\textsf{[Lean]}]\label{finite}
+Fix the initial law. Suppose that for every bias in $[0,\varepsilon]$ the first three terms of Eq.~\eqref{eq:driven} add up to at most $B$ and the entropy produced is at most
+$\bar\Sigma$. Then
+\begin{equation}
+|G_t(\varepsilon)-G_t(0)|\le\varepsilon\big(B+m\sqrt{\bar\Sigma/2}\big).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The process at bias $\varepsilon'$ is again a driven network, with the same midpoints, and its derivative in $\varepsilon'$ is again an energy perturbation along $c$.
+Theorem~\ref{driven} bounds $|G_t'|$ on $[0,\varepsilon]$; apply the mean value inequality.
+\end{proof}
+\begin{corollary}[the alternative]\label{alt}
+If parity violation shifts the outcome by $|G_t(\varepsilon)-G_t(0)|\ge\delta$, then
+\begin{equation}
+B\ge\frac{\delta}{2\varepsilon}\qquad\text{or}\qquad\bar\Sigma\ge\frac{\delta^2}{2\varepsilon^2m^2}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Otherwise each of the two terms in Theorem~\ref{finite} is below $\delta/2$.
+\end{proof}
+\begin{figure}[t]
+\includegraphics[width=0.95\columnwidth]{figures/fig_frontier.pdf}
+\caption{What parity violation demands. Each mechanism is a point: the stored and relaxing excess $B$ against the entropy spent on the record. For a shift
+$\delta=1/2$ at $\varepsilon=2\times10^{-17}$, Theorem~\ref{finite} excludes the shaded region, bounded by $B+m\sqrt{\bar\Sigma/2}=\delta/\varepsilon$. A mechanism leaves it upward, by storing, or to the
+right, by dissipating.}
+\label{fig:frontier}
+\end{figure}
+Take $\varepsilon=2\times10^{-17}$ and ask for a modest preference, $\delta=1/2$, which means odds of $75:25$. Either the stored and relaxing excess amounts to at
+least $1.25\times10^{16}$ molecules, or at least $3\times10^{32}/m^2$ units of $\kB$ are dissipated on the memory (Fig.~\ref{fig:frontier}). For a record written one molecule at a time $m$ is of
+order one. The passage of Kondepudi and Nelson takes the first branch, and a molecular counter would have to take the second.
+For a pure separate record the price is higher still. If the stored and relaxing terms are negligible ($B\to0$), Theorem~\ref{finite} gives, at any distance from equilibrium,
+\begin{equation}\label{eq:price}
+\bar\Sigma\ge\frac{2\delta^2}{\varepsilon^2m^2},
+\end{equation}
+which for a 98\% selection ($\delta=0.96$ at the same $\varepsilon$) is about $4.6\times10^{33}/m^2$ in units of $\kB$.
+
+The storage branch is easily reached in number: thermal noise gives $n$ independent racemizing molecules a root-mean-square excess of $\sqrt n$, and $\sqrt n=1.25\times10^{16}$
+already at $n\approx1.6\times10^{32}$, or $2.6\times10^{8}$ moles. What storage requires is that this excess be read as a whole, by one decision, and that nothing else
+bias it. The bounds here concern memory only. They say nothing about competing chiral influences, which any scenario based on parity violation must also exclude.
+
+\section{Relation to earlier work}\label{sec:prior}
+\emph{Response bounds.} Limits on nonequilibrium response were derived for steady states by Owen, Gingrich and Horowitz~\cite{Owen2020}. For perturbations of
+\emph{barriers}, a bound with dissipation of the same form as our current term, at finite time, is due to Kwon \emph{et al.}~\cite{Kwon2025} and Aslyamov, Ptaszy\'nski and
+Esposito~\cite{Aslyamov2025}; Van Vu \emph{et al.}~\cite{VanVu2026} treat arbitrary initial states. We do not claim the term $m\sqrt{\Sigma/2}$ as new. For energy (vertex) perturbations, Bao and
+Liang~\cite{Bao2024} give nonlinear identities and bounds in steady states, and activity-based bounds are also available~\cite{Liu2025,Zheng2026}. We did not find in this
+literature the midpoint identity, which reduces an energy perturbation to a stored term plus a barrier-like term, the channel references that keep $m$ fixed as $N$ grows, or the
+reading of the critical passage as storage. We searched the full text of Refs.~\cite{Aslyamov2025,Kwon2025,Bao2024,VanVu2026,Liu2025,Zheng2026}; the search was not exhaustive.
+
+\emph{Cost of sensing.} That accuracy and memory cost energy in biochemical networks is well known, for instance in sensory adaptation~\cite{Lan2012} and
+receptor readout~\cite{Govern2014}, and the thermodynamic uncertainty relation~\cite{Barato2015} expresses a similar trade-off for currents. The present result adds the
+exception: evidence kept in the perturbed quantity itself is exempt.
+
+\section{Open questions}
+(1) For stationary starts, is the coefficient $1$ of $m\sqrt{\Sigma_t/2}$ optimal? The largest ratio we found is $0.89$; the saturating example starts from a
+definite state. (2) Can three states violate Eq.~\eqref{eq:conj}? If so, $m\neq0$. (3) Is there a mechanism between the two extremes that stores and dissipates in comparable amounts
+and performs better than either?
+
+\section{Conclusion}
+A chemical system that lets parity violation choose its hand must remember about $10^{33}$ faint hints. We have shown that it has two places to
+keep them. It can keep them in its own chirality, which need not cost entropy but requires a large, slowly relaxing, jointly read excess. Or it can keep
+them in a separate record, and then it must dissipate, at a rate of exchange that no mechanism can improve. The critical passage and the threshold counter show that both
+options are real.
+
+\begin{acknowledgments}
+Code development, formal proofs, data analysis and drafting of this manuscript were assisted by an AI system (Claude, Anthropic); the author is responsible for the content.
+\end{acknowledgments}
+
+\section*{Data availability}
+The Lean files (\texttt{lean/}, audit in \texttt{lean/AuditMemory.lean}), the numerical checks (\texttt{conj1/}) and the scripts for the figures
+(\texttt{paper2/}) are available at \url{https://github.com/SinanGokmen/homochirality-bounds}.
+
+\appendix
+\section{The Lean development}\label{app:lean}
+The formal part consists of seven modules (about 2100 lines, Lean~4.35, Mathlib). Nineteen main theorems were audited: none uses \texttt{sorry}, and each depends only on the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Table~\ref{tab:lean} links them to the text.
+\begin{table}[h]
+\caption{Statements of this paper and their formal counterparts.}\label{tab:lean}
+\footnotesize
+\begin{ruledtabular}
+\begin{tabular}{ll}
+Statement & Lean name\\\hline
+Lemma \ref{mid} & \lean{midpoint_identity}\\
+Lemma \ref{lm} & \lean{pairEP_ge}\\
+Theorem \ref{main} & \lean{memory_dissipation_bound}\\
+Corollary \ref{cor:rev}(i) & \lean{reversible_bound}\\
+Eq.~\eqref{eq:split}, $m=0$ & \lean{gibbs_of_no_memory}\\
+Prop.~\ref{ce} & \lean{conjecture1_refuted_continuous}\\
+\quad discrete time & \lean{conjecture1_refuted}\\
+Theorem \ref{driven} & \lean{driven_memory_bound}\\
+\quad weighted form & \lean{weighted_memory_bound}\\
+\quad balanced channels & \lean{channel_memory_bound}\\
+Corollary \ref{cor:N} & \lean{molecules_memory_bound}\\
+Prop.~\ref{sat}, algebra & \lean{sat_ratio}, \lean{sat_limit}\\
+Prop.~\ref{kn}, integrals & \lean{kn_storage_ratio}\\
+Theorem \ref{finite} & \lean{finite_bias_bound}\\
+$|h|\le1$ & \lean{backward_abs_le_one}\\
+$G'=$ slope & \lean{biased_slope}\\
+Solutions of \eqref{eq:var} exist & \lean{exists_variation}
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+Some conventions matter when comparing. The theorems take solutions of the master, backward and variation equations as given; for constant rates \lean{exists_variation}
+supplies those of Eq.~\eqref{eq:var}. \lean{driven_memory_bound} assumes $|h|\le1$, and
+\lean{finite_bias_bound} assumes that $G'$ equals the slope. The two facts are proved separately, for bounded rates and, in the second case, for steps with $|c_y-c_x|\le2$, but the
+statements are not merged into one theorem. In \lean{molecules_memory_bound} the variance and the entropy production are those of the product
+system; that they add over molecules is used in Corollary~\ref{cor:N} on paper. Corollary~\ref{alt} and parts (ii) and (iii) of Corollary~\ref{cor:rev} are immediate consequences and were not formalized.
+
+\section{The six-state counterexample}\label{app:ce}
+\sloppy Number the states $1,\dots,6$ around the ring with $c=(+,-,+,-,+,-)$. Take $\pi\propto(1544508,\,12200,\,1549570)$, repeated twice. The fluxes $\pi_xQ_{xy}$ on successive edges are, in the same units,
+$(1675260,\,2249192,\,1591831)$
+forward and $(130418,\,704350,\,46989)$ backward, both repeated. Every edge carries the net flux $1544842$, so $\pi$ is stationary. The
+vector $z=(1,\tfrac{6+95i}{100},i)$, continued antisymmetrically by $z_{x+3}=-z_x$, satisfies $Qz=(-\tfrac{21}{20}+i)z$. The readout $w=\mathrm{Re}[(1-i)z]/1.01$ obeys $|w|\le1$. Since
+$e^{i\pi}=-1$, at $t=\pi$ one has $h_\pi=-e^{-21\pi/20}w$, and Eq.~\eqref{eq:split} with $m=0$ gives
+\begin{align*}S_\pi&=\ip cw\big(1+e^{-21\pi/20}\big)\\&=0.98228\ldots\times1.03692\ldots=1.0185\ldots\end{align*}
+
+\section{Numerical checks}\label{app:num}
+All scripts use fixed seeds; the search in (iv) is also limited by run time, so its result is a lower estimate of the maximum. (i) Theorem~\ref{main}: 4000 random networks, no violation. (ii) Theorem~\ref{driven}: 60 driven
+multi-channel networks, largest ratio of slope to bound $0.27$. (iii) Theorem~\ref{finite}: 40 driven networks with $\varepsilon$ up to $3$, largest ratio $0.30$. (iv) Stationary starts:
+adversarial search over complete graphs with three to six states, largest value of $(S-\sqrt{\Var\,c})/(m\sqrt{\Sigma/2})$ equal to $0.89$, with $m\sqrt{\Sigma/2}$ kept away from zero. (v) A six-state
+ring with other rates: slope $1.0658$ by matrix exponential, $1.0662\pm0.0016$ by stochastic simulation.
+
+\begin{thebibliography}{99}
+\bibitem{Quack2022} M. Quack, G. Seyfang, and G. Wichmann, Perspectives on parity violation in chiral molecules: theory, spectroscopic experiment and biomolecular homochirality, \href{https://doi.org/10.1039/D2SC01323A}{Chem. Sci. \textbf{13}, 10598 (2022)}.
+\bibitem{Frank1953} F. C. Frank, On spontaneous asymmetric synthesis, \href{https://doi.org/10.1016/0006-3002(53)90082-1}{Biochim. Biophys. Acta \textbf{11}, 459 (1953)}.
+\bibitem{KondepudiNelson1985} D. K. Kondepudi and G. W. Nelson, Weak neutral currents and the origin of biomolecular chirality, \href{https://doi.org/10.1038/314438a0}{Nature \textbf{314}, 438 (1985)}.
+\bibitem{Blackmond2010} D. G. Blackmond, The origin of biological homochirality, \href{https://doi.org/10.1101/cshperspect.a002147}{Cold Spring Harb. Perspect. Biol. \textbf{2}, a002147 (2010)}.
+\bibitem{Hawbaker2019} N. A. Hawbaker and D. G. Blackmond, Energy threshold for chiral symmetry breaking in molecular self-replication, \href{https://doi.org/10.1038/s41557-019-0321-y}{Nat. Chem. \textbf{11}, 957 (2019)}.
+\bibitem{Owen2020} J. A. Owen, T. R. Gingrich, and J. M. Horowitz, Universal thermodynamic bounds on nonequilibrium response with biochemical applications, \href{https://doi.org/10.1103/PhysRevX.10.011066}{Phys. Rev. X \textbf{10}, 011066 (2020)}.
+\bibitem{Aslyamov2025} T. Aslyamov, K. Ptaszy\'nski, and M. Esposito, Nonequilibrium fluctuation-response relations: From identities to bounds, \href{https://doi.org/10.1103/PhysRevLett.134.157101}{Phys. Rev. Lett. \textbf{134}, 157101 (2025)}.
+\bibitem{Kwon2025} E. Kwon, H.-M. Chun, H. Park, and J. S. Lee, Fluctuation-response inequalities for kinetic and entropic perturbations, \href{https://doi.org/10.1103/h45s-4118}{Phys. Rev. Lett. \textbf{135}, 097101 (2025)}.
+\bibitem{Bao2024} R. Bao and S. Liang, Nonlinear response identities and bounds for nonequilibrium steady states, \href{https://arxiv.org/abs/2412.19602}{arXiv:2412.19602}.
+\bibitem{VanVu2026} T. Van Vu, V. T. Vo, R. Bao, and K. Saito, Exact finite-time fluctuation-response relations for Markov processes: A martingale framework, \href{https://arxiv.org/abs/2611.26267}{arXiv:2611.26267}.
+\bibitem{Lean4} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \href{https://doi.org/10.1007/978-3-030-79876-5_37}{\emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science (Springer, 2021), p. 625}.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in \href{https://doi.org/10.1145/3372885.3373824}{\emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs} (2020), p. 367}.
+\bibitem{Schnakenberg1976} J. Schnakenberg, Network theory of microscopic and macroscopic behavior of master equation systems, \href{https://doi.org/10.1103/RevModPhys.48.571}{Rev. Mod. Phys. \textbf{48}, 571 (1976)}.
+\bibitem{Wald1945} A. Wald, Sequential tests of statistical hypotheses, \href{https://doi.org/10.1214/aoms/1177731118}{Ann. Math. Stat. \textbf{16}, 117 (1945)}.
+\bibitem{Liu2025} K. Liu and J. Gu, Dynamical activity universally bounds precision of response in Markovian nonequilibrium systems, \href{https://arxiv.org/abs/2410.20800}{Commun. Phys. \textbf{8}, 62 (2025)}.
+\bibitem{Zheng2026} J. Zheng and Z. Lu, Spectral duality and thermodynamic bounds on finite-frequency fluctuation responses, \href{https://arxiv.org/abs/2602.18631}{arXiv:2602.18631}.
+\bibitem{Lan2012} G. Lan, P. Sartori, S. Neumann, V. Sourjik, and Y. Tu, The energy--speed--accuracy trade-off in sensory adaptation, \href{https://doi.org/10.1038/nphys2276}{Nat. Phys. \textbf{8}, 422 (2012)}.
+\bibitem{Govern2014} C. C. Govern and P. R. ten Wolde, Energy dissipation and noise correlations in biochemical sensing, \href{https://doi.org/10.1103/PhysRevLett.113.258102}{Phys. Rev. Lett. \textbf{113}, 258102 (2014)}.
+\bibitem{Barato2015} A. C. Barato and U. Seifert, Thermodynamic uncertainty relation for biomolecular processes, \href{https://doi.org/10.1103/PhysRevLett.114.158101}{Phys. Rev. Lett. \textbf{114}, 158101 (2015)}.
+\end{thebibliography}
+\end{document}
