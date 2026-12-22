@@ -1,0 +1,3 @@
+fwd,fast,back = ('2.5', '400', '0.001')  S = 1.00994265389  sqrtVar = 0.999998785047  S/sqrtVar = 1.009943881  finite-diff S = 1.00994265389
+fwd,fast,back = ('2.5', '400', '0.01')  S = 1.00973871992  sqrtVar = 0.999998802417  S/sqrtVar = 1.009739929  finite-diff S = 1.00973871992
+fwd,fast,back = ('2.5', '50', '0.001')  S = 1.00893546168  sqrtVar = 0.999923911045  S/sqrtVar = 1.009012236  finite-diff S = 1.00893546168

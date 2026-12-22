@@ -9,6 +9,35 @@ select the hand of biological homochirality. Code, Lean 4 proofs and data for th
 > S. Gökmen, *Can parity violation choose the hand of life? Machine-checked limits from listening,
 > commitment and rival biases* (2026). Manuscript: [`paper/main.pdf`](paper/main.pdf).
 
+and for its sequel on memory
+
+> S. Gökmen, *Store or dissipate: how a chiral decision remembers parity violation* (2026).
+> Manuscript: [`paper2/main.pdf`](paper2/main.pdf).
+
+## New: store or dissipate
+
+![Store or dissipate](docs/store_or_dissipate.png)
+
+To let parity violation choose a hand, a system must remember about 10³³ faint events. The second paper proves
+that there are two places to keep that memory:
+
+`|slope| ≤ 2 √Var(c) + m √(Σ/2)`
+
+* **Store** it in the chirality `c` itself (first term). This need not cost entropy, but needs a large, slowly
+  relaxing excess. The Kondepudi–Nelson passage does this: at criticality its slope is `1/√2` of the stored excess.
+* **Dissipate**: keep it in a separate record and pay with entropy `Σ` (second term). A threshold counter saturates it.
+
+The bound holds far from equilibrium, for driven chemistry, for many molecules and at finite bias. 19 further
+theorems are machine-checked ([`lean/AuditMemory.lean`](lean/AuditMemory.lean)); the paper marks what is proved in
+Lean, on paper, or only computed.
+
+> **Correction to the first paper.** Its Conjecture 1 is false: a six-state ring violates it (proved in Lean), and
+> numerically four states suffice. Its cost of "2kT per effective event" (and the figure 4.5 × 10³³ k_B) holds only for
+> evidence kept outside the chirality, with `m ≤ 1`; it does not apply to the Kondepudi–Nelson passage. The PDF in
+> `paper/` and the overview image below still show the earlier statements.
+
+## First paper: overview
+
 ![Overview](docs/overview_en.png)
 
 (Turkish version: [`docs/overview_tr.png`](docs/overview_tr.png).)
@@ -37,15 +66,16 @@ mechanism:
    whatever their number. Known chiral influences (circularly polarized light, mineral faces, magnetite,
    meteoritic excess) exceed PV by 10¹²–10¹⁷ per affected event.
 
-The price: near equilibrium, storing the evidence costs at least `2kT` per effective event, whereas
-listening at equilibrium costs about `1 k_B` in total.
+The price: listening at equilibrium costs about `1 k_B` in total. Evidence kept in a separate record must be paid
+for with entropy; evidence kept in the chirality itself need not be (see *Store or dissipate* above).
 
 ## What is machine-checked
 
-[`lean/`](lean/) contains a Lean 4 + Mathlib development with **96 theorems in 16 files**. Every one of them
+[`lean/`](lean/) contains a Lean 4 + Mathlib development with **96 theorems in 16 files** for the first paper and **19 main theorems
+in 7 files** for the second. Every one of them
 depends only on the axioms `propext`, `Classical.choice` and `Quot.sound`, and none uses `sorry`. The CI
-workflow [`lean.yml`](.github/workflows/lean.yml) builds the library from scratch and runs the axiom audit
-[`lean/Audit.lean`](lean/Audit.lean) on every push.
+workflow [`lean.yml`](.github/workflows/lean.yml) builds the library from scratch and runs the axiom audits
+[`lean/Audit.lean`](lean/Audit.lean) and [`lean/AuditMemory.lean`](lean/AuditMemory.lean) on every push.
 
 | File | Content |
 |---|---|
@@ -56,10 +86,12 @@ workflow [`lean.yml`](.github/workflows/lean.yml) builds the library from scratc
 | `Equilibrium`, `MemoryCost` | equilibrium listening `S² ≤ Var₀(c)`; no memory without probability currents |
 | `Aggregation` | sign-blind winner, nucleation race, causal cone |
 | `Rival` | masking ceiling `2εM`, Gaussian rival, shared rival |
+| `Conjecture1`, `ContinuousRefutation` | *paper 2:* midpoint identity, store-or-dissipate bound, refutation of Conjecture 1, reversible case |
+| `DrivenMemory`, `WeightedMemory`, `Molecules` | *paper 2:* driven chemistry, channel references, N molecules |
+| `FiniteBias`, `Saturation` | *paper 2:* finite bias; threshold memory, algebra of the saturation |
 
 Not machine-checked (stated as such in the paper): the central-limit step behind the listening count, the
-asymptotic laws for specific mechanisms, the far-from-equilibrium constant of the memory-cost bound
-(Conjecture 1, open), the causal-cone scaling, the Gaussian rival model and all numerical reanalyses.
+asymptotic laws for specific mechanisms, the causal-cone scaling, the Gaussian rival model and all numerical reanalyses.
 
 ## Reproduce
 
@@ -69,7 +101,8 @@ asymptotic laws for specific mechanisms, the far-from-equilibrium constant of th
 cd lean
 lake exe cache get        # prebuilt Mathlib
 lake build                # builds ChiralBound
-lake env lean Audit.lean  # prints the axioms of all 96 theorems
+lake env lean Audit.lean        # axioms of the 96 theorems of paper 1
+lake env lean AuditMemory.lean  # axioms of the 19 main theorems of paper 2
 ```
 
 **Python** (3.11; numpy, scipy, matplotlib, sympy, pytest):
@@ -92,6 +125,8 @@ figure. The paper builds with `cd paper && latexmk -pdf main.tex`.
 | `run_entropic.py`, `run_memcost.py` | thermodynamics of listening |
 | `run_aggregation.py` | decision domains |
 | `run_rival.py` | rival chiral biases |
+| `conj1/*.py` | paper 2: counterexamples, checks of every bound, Kondepudi–Nelson storage |
+| `paper2/make_figures.py`, `paper2/make_visuals.py` | paper 2: figures |
 
 ## Repository layout
 
@@ -100,7 +135,9 @@ lean/          Lean 4 proofs (ChiralBound/*.lean) and the axiom audit
 chiral_bound/  Python package: models, exact dynamic programming, master equations, Monte Carlo
 tests/         183 tests (closed forms against numerics; Lean statements in discrete form)
 results/       logs, JSON and figures written by the run scripts
-paper/         manuscript source, figures and PDF
+paper/         first manuscript: source, figures and PDF
+paper2/        second manuscript (Store or dissipate): source, figures and PDF
+conj1/         numerical checks for the second manuscript, with logs
 docs/          overview figure (English and Turkish)
 ```
 

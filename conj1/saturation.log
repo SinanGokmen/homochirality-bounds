@@ -1,0 +1,6 @@
+[numerics] L=  20 alpha=1.00: S=    7.616  Sigma=     639.21  m sqrt(Sigma/2)=    8.939  ratio=0.8520
+[numerics] L=  50 alpha=0.70: S=   15.109  Sigma=    2145.56  m sqrt(Sigma/2)=   16.377  ratio=0.9226
+[numerics] L= 100 alpha=0.50: S=   23.106  Sigma=    4651.63  m sqrt(Sigma/2)=   24.113  ratio=0.9582
+[numerics] L= 200 alpha=0.40: S=   37.995  Sigma=   12188.91  m sqrt(Sigma/2)=   39.033  ratio=0.9734
+[numerics] L= 400 alpha=0.30: S=   58.263  Sigma=   27996.62  m sqrt(Sigma/2)=   59.157  ratio=0.9849
+[numerics] L= 800 alpha=0.20: S=   78.950  Sigma=   50558.74  m sqrt(Sigma/2)=   79.497  ratio=0.9931

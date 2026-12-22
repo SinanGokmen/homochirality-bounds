@@ -1,0 +1,32 @@
+[numerics] 1. six-state ring, every edge flips c, m = 0, Var = 1
+   rates f=1000,g=1,slow=1000,fast=10: S=1.065795 at t=2.350, sqrtVar=1.000000, m=0.0e+00, Sigma=24.204 -> R = inf
+   limit fast->0, g->0: 1+exp(-3pi/4)/sqrt2 = 1.067020 (readout w=c, t=3pi/4)
+[symbolic] exact rational certificate, t=12/5, uniformization to N=600 + tail: e^(Lam t) corr <= NEGATIVE; corr <= -0.065767
+   Gillespie (w=c, t=2.4): 1.0662 +- 0.0016; expm 1.0658
+[numerics] 2. constant 2 is needed: larger rings, m = 0, Var = 1
+      6 states: S/sqrtVar = 1.0668
+     14 states: S/sqrtVar = 1.2515
+     30 states: S/sqrtVar = 1.4459
+     62 states: S/sqrtVar = 1.6013
+    126 states: S/sqrtVar = 1.7161
+    254 states: S/sqrtVar = 1.7978
+[numerics] 3. adversarial search, gap = S - sqrtVar - M (>0 refutes), scale Var+m^2 = 1
+   N=2 complete  max gap -0.000000  R=      inf  corrected gap -1.0000
+   N=2 cycle     max gap -0.000091  R=      inf  corrected gap -0.0002
+   N=3 complete  max gap -0.000064  R=-47840636.140  corrected gap -0.0001
+   N=3 cycle     max gap -0.000064  R=      inf  corrected gap -0.0001
+   N=4 complete  max gap -0.000008  R=-4738.320  corrected gap -0.7294
+   N=4 cycle     max gap -0.000000  R=      inf  corrected gap -0.0000
+   N=4 shortcut  max gap -0.000000  R=-66177.825  corrected gap -0.0000
+   N=4 bipartite max gap -0.000000  R=      inf  corrected gap -0.0000
+   N=5 complete  max gap -0.000064  R=-382489.816  corrected gap -0.0001
+   N=5 cycle     max gap -0.000000  R=      inf  corrected gap -0.0157
+   N=5 shortcut  max gap -0.000000  R= -395.366  corrected gap -0.0000
+   N=5 bipartite max gap -0.000000  R=      inf  corrected gap -0.0000
+   N=6 complete  max gap -0.000064  R=-143949.486  corrected gap -0.0001
+   N=6 cycle     max gap +0.065840  R=18121808.019  corrected gap -0.9342
+   N=6 shortcut  max gap -0.000000  R=      inf  corrected gap -0.0000
+   N=6 bipartite max gap -0.000000  R= -590.426  corrected gap -0.0000
+[numerics] 4. corrected bound on random networks (violations must be 0)
+   violations 0, max scaled gap -0.0007
+   elapsed 12 s

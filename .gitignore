@@ -15,3 +15,13 @@ paper/*.bbl
 paper/*Notes.bib
 paper/build.log
 paper/*.synctex.gz
+paper2/*.aux
+paper2/*.log
+paper2/*.out
+paper2/*.fls
+paper2/*.fdb_latexmk
+paper2/*.blg
+paper2/*.bbl
+paper2/*Notes.bib
+paper2/build.log
+paper2/*.synctex.gz

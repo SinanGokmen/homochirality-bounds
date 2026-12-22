@@ -23,3 +23,10 @@ jobs:
           echo "theorems on standard axioms: $n"
           test "$n" -eq 96
           if grep -q "sorryAx" audit.txt; then echo "sorry found"; exit 1; fi
+      - name: Axiom audit, second paper (19 main theorems)
+        run: |
+          lake env lean AuditMemory.lean | tee audit2.txt
+          n=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" audit2.txt)
+          echo "theorems on standard axioms: $n"
+          test "$n" -eq 19
+          if grep -q "sorryAx" audit2.txt; then echo "sorry found"; exit 1; fi

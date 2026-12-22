@@ -1,0 +1,8 @@
+[numerics] N=3 complete, (S-1sqrtVar)/M max = 0.4458  Var=7.40e-07 m=1.000 Sigma=0.0298
+[numerics] N=3 complete, (S-2sqrtVar)/M max = 0.4409  Var=4.01e-07 m=0.963 Sigma=0.0571
+[numerics] N=4 complete, (S-1sqrtVar)/M max = 0.8888  Var=7.13e-08 m=0.190 Sigma=0.027
+[numerics] N=4 complete, (S-2sqrtVar)/M max = 0.8831  Var=1.92e-07 m=0.446 Sigma=0.0571
+[numerics] N=5 complete, (S-1sqrtVar)/M max = 0.8730  Var=4.99e-06 m=0.498 Sigma=0.0951
+[numerics] N=5 complete, (S-2sqrtVar)/M max = 0.6603  Var=2.33e-07 m=0.658 Sigma=0.0412
+[numerics] N=6 complete, (S-1sqrtVar)/M max = 0.8140  Var=3.17e-08 m=0.008 Sigma=0.186
+[numerics] N=6 complete, (S-2sqrtVar)/M max = 0.5735  Var=1.22e-09 m=0.003 Sigma=0.402

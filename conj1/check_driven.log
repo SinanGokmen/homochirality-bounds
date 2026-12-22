@@ -1,0 +1,7 @@
+[numerics] A. 60 driven multi-channel networks: max S/bound = 0.2689 (must be <= 1)
+[numerics] B. N independent driven three-state molecules (A,L,D), collective c = #L-#D, readout sup
+   N=1: S=0.6934  2sqrtVar=1.633  memory term: gauged m=0.5 -> 0.580, naive m=0.5 -> 0.580
+   N=2: S=0.9246  2sqrtVar=2.309  memory term: gauged m=0.5 -> 0.820, naive m=1.5 -> 2.459
+   N=3: S=0.9950  2sqrtVar=2.828  memory term: gauged m=0.5 -> 1.004, naive m=2.5 -> 5.020
+   N=4: S=1.2328  2sqrtVar=3.266  memory term: gauged m=0.5 -> 1.159, naive m=3.5 -> 8.115
+   N=5: S=1.3697  2sqrtVar=3.651  memory term: gauged m=0.5 -> 1.296, naive m=4.5 -> 11.665

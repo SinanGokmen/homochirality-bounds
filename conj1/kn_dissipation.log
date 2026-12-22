@@ -1,0 +1,17 @@
+[numerics] 1. universal passage, tau = sqrt(B gamma) t, unit sqrt(R/sqrt(B gamma)); start tau=-8
+    tau      S     E|c|   Rel     M    bound   S/E|c|  Sigma_c/k_B
+   -1.0  0.4249  0.4912  0.416  0.155   1.262   0.865     0.063
+    0.0  0.5311  0.7511  0.787  0.500   2.238   0.707     0.293
+    0.5  0.5957  1.0495  1.212  1.187   3.648   0.568     0.874
+    1.0  0.6584  1.6811  2.113  3.733   7.727   0.392     3.519
+    1.5  0.7070  3.2441  4.342 16.785  24.570   0.218    20.090
+    2.0  0.7349  7.8399 10.896 114.526 133.462   0.094   167.434
+    exact at tau=0: S/E|c| = u/v = 1/sqrt2 = 0.7071
+[numerics] 2. KN 1985: lambda_c=1.0007e-05, gamma=3.200e-17 M^2/s, window 3971 yr, R=2.411e+24/s, unit=2.920e+17
+    at criticality: S=1.459e+17, c_rms=2.660e+17 molecules out of 3.41e+30: enantiomeric excess 7.8e-14; sqrt(N_X)=1.85e+15
+    entropy of the c chain: 0.371 k_B;  real chemistry: affinity 7.95 kT per production step x 3.02e+35 events = 2.40e+36 k_B (annihilation not counted)
+    single-molecule price 2 S^2/m^2 (m=1) would be 4.25e+34 k_B: it does NOT apply to evidence stored in collective c
+[numerics] 3. exact driven chain on c=-200..200, r=B g t realised by rates R/2 (1 +- 2 r c/R)^+-: check of every term
+    R=20 Bg=0.01 tau=0: S=7.508 E|c|=10.617 S/E|c|=0.707 Rel=9.46 M=7.07 bound=31.12 Sigma_c=0.288
+    R=20 Bg=0.01 tau=0.7: S=8.789 E|c|=17.574 S/E|c|=0.500 Rel=19.37 M=25.61 bound=66.53 Sigma_c=1.464
+    R=60 Bg=0.03 tau=0: S=9.883 E|c|=13.976 S/E|c|=0.707 Rel=12.45 M=9.30 bound=40.96 Sigma_c=0.288
